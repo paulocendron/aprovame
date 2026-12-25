@@ -63,7 +63,7 @@
     const s = S();
     s.est ??= {};
     const e = s.est;
-    e.aba ??= 'hoje'; e.disc ??= ''; e.modo ??= 'treino'; e.q ??= null; e.resp ??= null; e.expIA ??= null;
+    e.aba ??= 'hoje'; e.disc ??= ''; e.niv ??= ''; e.modo ??= 'treino'; e.q ??= null; e.resp ??= null; e.expIA ??= null;
     e.rev ??= {}; e.extras ??= []; e.notas ??= []; e.chat ??= []; e.meta ??= 20;
     e.pq ??= { termo: '', res: [], art: null, ia: '' };
     e.planoIA ??= null; e.lidosHoje ??= {};
@@ -120,16 +120,18 @@ Contexto do aluno: concurso foco "${c.org}" (área ${c.area}, ${c.vinculo.toLowe
 ${hb.length ? `Pontos fracos: ${hb.slice(0, 3).map(h => `${h.disc} (${h.nota}% de acerto)`).join(', ')}.` : 'O aluno ainda tem pouco histórico de questões.'}
 Prefira respostas de até 250 palavras, a menos que o aluno peça mais. Use listas curtas quando ajudar.`;
   }
-  async function iaQuestoes(disc, tema, n) {
+  const DESC_NIV = { 'Fácil': 'fácil (conceitos básicos e definições diretas)', 'Médio': 'médio (aplicação típica de prova, exige entender o conceito)', 'Difícil': 'difícil (casos práticos, exceções, pegadinhas e detalhes da lei ou da técnica)' };
+  async function iaQuestoes(disc, tema, n, niv) {
     const c = X.foco();
     const pedido = `Crie ${n} questões inéditas de múltipla escolha, no estilo das bancas de concursos públicos brasileiros, de ${disc}${tema ? ` sobre "${tema}"` : ''}, adequadas a um concurso de ${c.org} (área ${c.area}).
+Nível de dificuldade: ${niv ? DESC_NIV[niv] : 'uma fácil, uma média e uma difícil'}. Todas as questões devem ser estritamente de ${disc}.
 Cada questão tem 5 alternativas e só uma correta. Varie a alternativa correta. A explicação deve dizer por que a correta está certa e por que as outras estão erradas, citando a base legal quando houver.
-Responda somente com JSON neste formato: {"questoes":[{"enunciado":"...","alternativas":["...","...","...","...","..."],"correta":0,"explicacao":"...","assunto":"..."}]}`;
+Responda somente com JSON neste formato: {"questoes":[{"enunciado":"...","alternativas":["...","...","...","...","..."],"correta":0,"nivel":"Fácil|Médio|Difícil","explicacao":"...","assunto":"..."}]}`;
     const t = await gerar('Você é um elaborador experiente de questões de concursos públicos no Brasil. Escreve em português do Brasil, com precisão técnica.', [{ r: 'u', t: pedido }], true);
     let j;
     try { j = JSON.parse(t.replace(/^```(json)?|```$/g, '').trim()); } catch (e) { throw new Error('A IA respondeu num formato inesperado. Tente de novo.'); }
     return (j.questoes || []).filter(q => Array.isArray(q.alternativas) && q.alternativas.length >= 4 && Number.isInteger(+q.correta) && +q.correta >= 0 && +q.correta < q.alternativas.length)
-      .map((q, k) => ({ id: `ia:${Date.now()}:${k}`, disc, src: 'Criada pelo tutor de IA · confira no material oficial', en: String(q.enunciado || ''), ops: q.alternativas.slice(0, 5).map(String), ok: +q.correta, exp: String(q.explicacao || ''), tema: String(q.assunto || tema || '') }));
+      .map((q, k) => ({ id: `ia:${Date.now()}:${k}`, disc, niv: niv || (NIVEIS.includes(q.nivel) ? q.nivel : 'Médio'), src: 'Criada pelo tutor de IA · confira no material oficial', en: String(q.enunciado || ''), ops: q.alternativas.slice(0, 5).map(String), ok: +q.correta, exp: String(q.explicacao || ''), tema: String(q.assunto || tema || '') }));
   }
 
   /* ---------- Wikipédia ---------- */
@@ -149,9 +151,22 @@ Responda somente com JSON neste formato: {"questoes":[{"enunciado":"...","altern
   }
 
   /* ---------- questões ---------- */
+  let _locais = null;
   function locais() {
-    return X.Q.map(q => ({ id: 'l:' + q.id, disc: q.disc, src: `Questão de exemplo, ${q.est}`, en: q.en, ops: q.ops.slice(), ok: q.ok, exp: q.exp }));
+    return _locais ??= (window.BANCO || []).map(q => ({ id: 'l:' + q.id, disc: q.disc, niv: q.niv, src: `Banco AprovaMe, ${q.est}`, en: q.en, ops: q.ops.slice(), ok: q.ok, exp: q.exp }));
   }
+  const NIVEIS = ['Fácil', 'Médio', 'Difícil'];
+  // Nível automático: acompanha o acerto recente na disciplina
+  function nivelAuto(disc) {
+    const hs = S().hist.filter(h => h.disc === disc).slice(-20);
+    const acc = hs.length >= 5 ? hs.filter(h => h.ok).length / hs.length : 0.5;
+    const p = acc < 0.5 ? [0.55, 0.35, 0.10] : acc < 0.75 ? [0.25, 0.5, 0.25] : [0.1, 0.35, 0.55];
+    let r = Math.random();
+    for (let i = 0; i < 3; i++) { r -= p[i]; if (r <= 0) return NIVEIS[i]; }
+    return 'Médio';
+  }
+  const disponiveis = (disc, niv) => [...locais(), ...garantir().extras].filter(q => q.disc === disc && (!niv || q.niv === niv));
+  let aviso = '';
   async function enemQ(disc) {
     const [chaveArea, area] = ENEM[disc];
     for (let k = 0; k < 6; k++) {
@@ -174,11 +189,6 @@ Responda somente com JSON neste formato: {"questoes":[{"enunciado":"...","altern
     }
     throw new Error('Não consegui buscar uma questão do ENEM agora. Verifique a internet e tente de novo.');
   }
-  const fontesDe = (disc, recentes) => {
-    const e = garantir();
-    const banco = [...locais(), ...e.extras].filter(q => q.disc === disc && !recentes.has(q.id));
-    return { banco, enem: !!ENEM[disc], ia: temIA() };
-  };
   function discsFoco() {
     const c = X.foco();
     return [...new Set([...c.disc.map(d => d[0]), 'Língua Portuguesa', 'Raciocínio Lógico'])];
@@ -190,23 +200,48 @@ Responda somente com JSON neste formato: {"questoes":[{"enunciado":"...","altern
       const due = pendentes();
       if (!due.length) { e.modo = 'treino'; } else { e.q = due[0].q; e.resp = null; e.expIA = null; return; }
     }
-    const recentes = new Set(s.hist.filter(h => Date.now() - h.t < 3 * DIA).map(h => String(h.id)));
-    let lista = e.disc ? [e.disc] : discsFoco();
-    lista = lista.filter(d => { const f = fontesDe(d, recentes); return f.banco.length || f.enem || f.ia; });
-    if (!lista.length) lista = [...new Set(locais().map(q => q.disc))];
-    // Mais chance para disciplina com mais peso no edital e menor acerto
-    const st = X.stats();
-    const pesos = lista.map(d => { const x = st[d]; const acc = x && x.n ? x.ok / x.n : 0.5; return pesoDe(d) * (1.4 - acc); });
-    let r = Math.random() * pesos.reduce((a, b) => a + b, 0), disc = lista[0];
-    for (let i = 0; i < lista.length; i++) { r -= pesos[i]; if (r <= 0) { disc = lista[i]; break; } }
-    const f = fontesDe(disc, recentes);
-    const op = [...(f.banco.length ? ['banco'] : []), ...(f.enem ? ['enem', 'enem'] : []), ...(f.ia ? ['ia'] : [])];
-    const escolha = op.length ? rnd(op) : 'qualquer';
+    aviso = '';
+    const fixo = e.niv || '';                       // '' = nível automático
+    const ultima = {};                              // id -> quando foi respondida pela última vez
+    for (const h of s.hist) ultima[String(h.id)] = h.t;
+    const temFonte = d => disponiveis(d, fixo).length || (!fixo && ENEM[d]) || temIA();
+
+    // 1. Disciplina: a escolhida pela pessoa NUNCA é trocada por outra
+    let disc = e.disc;
+    if (!disc) {
+      let lista = discsFoco().filter(temFonte);
+      if (!lista.length) lista = [...new Set(locais().map(q => q.disc))].filter(temFonte);
+      const st = X.stats();
+      const pesos = lista.map(d => { const x = st[d]; const acc = x && x.n ? x.ok / x.n : 0.5; return pesoDe(d) * (1.4 - acc); });
+      let r = Math.random() * pesos.reduce((a, b) => a + b, 0); disc = lista[0];
+      for (let i = 0; i < lista.length; i++) { r -= pesos[i]; if (r <= 0) { disc = lista[i]; break; } }
+    }
+    // 2. Nível: o escolhido, ou o automático conforme o acerto recente
+    const niv = fixo || nivelAuto(disc);
+    const todas = disponiveis(disc, fixo);
+    const ineditas = pool => pool.filter(q => !ultima[q.id]);
+    let banco = ineditas(disponiveis(disc, niv));
+    if (!banco.length && !fixo) banco = ineditas(todas);   // no automático, aceita outro nível
+    // 3. Fonte: banco (questões ainda não respondidas), ENEM (só no nível automático) e IA
+    const op = [...(banco.length ? ['banco', 'banco'] : []), ...(ENEM[disc] && !fixo ? ['enem'] : []), ...(temIA() ? ['ia'] : [])];
+    const nomeNiv = fixo ? ` no nível ${fixo.toLowerCase()}` : '';
     let q;
-    if (escolha === 'banco') q = rnd(f.banco);
-    else if (escolha === 'enem') q = await enemQ(disc);
-    else if (escolha === 'ia') { const novas = await iaQuestoes(disc, '', 3); if (!novas.length) throw new Error('A IA não conseguiu criar questões agora.'); q = novas[0]; e.extras.push(...novas.slice(1)); }
-    else q = rnd(locais());
+    if (!op.length) {
+      // Acabaram as inéditas: repete as da MESMA disciplina, começando pelas respondidas há mais tempo
+      const rep = todas.slice().sort((a, b) => (ultima[a.id] || 0) - (ultima[b.id] || 0));
+      if (!rep.length) throw new Error(`Ainda não há questões de ${disc}${nomeNiv} no banco do AprovaMe. ${temIA() ? 'Tente de novo para a IA criar uma.' : 'Ative o tutor IA gratuito para gerar questões dessa disciplina, ou escolha outro nível.'}`);
+      q = rep[0];
+      aviso = `Você já respondeu todas as ${rep.length} questões de ${disc}${nomeNiv} do banco. O robô está repetindo as mais antigas.${temIA() ? '' : ' Ative o tutor IA gratuito para receber questões novas sem limite.'}`;
+    } else {
+      const escolha = rnd(op);
+      if (escolha === 'banco') q = rnd(banco);
+      else if (escolha === 'enem') q = await enemQ(disc);
+      else {
+        const novas = await iaQuestoes(disc, '', 3, niv);
+        if (!novas.length) throw new Error('A IA não conseguiu criar questões agora. Tente de novo.');
+        q = novas[0]; e.extras.push(...novas.slice(1));
+      }
+    }
     e.extras = e.extras.slice(-150);
     e.q = q; e.resp = null; e.expIA = null;
   }
@@ -220,7 +255,7 @@ Responda somente com JSON neste formato: {"questoes":[{"enunciado":"...","altern
     if (!q || e.resp != null) return;
     e.resp = pk;
     const acertou = pk === q.ok;
-    s.hist.push({ id: q.id, disc: q.disc, ok: acertou, t: Date.now(), src: String(q.id).split(':')[0] });
+    s.hist.push({ id: q.id, disc: q.disc, niv: q.niv || '', ok: acertou, t: Date.now(), src: String(q.id).split(':')[0] });
     if (s.hist.length > 5000) s.hist = s.hist.slice(-5000);
     const r = e.rev[q.id];
     if (!acertou) e.rev[q.id] = { box: 1, due: somaDias(hoje(), 1), q: enxuta(q), err: (r?.err || 0) + 1 };
@@ -309,7 +344,7 @@ ${temIA() ? `<button class="btn" data-e="planoia" style="margin-top:12px"${ocupa
     const ce = q.ops.length === 2 && q.ops[0] === 'Certo';
     const letra = i => ce ? q.ops[i][0] : LETRAS[i];
     const r = e.rev[q.id];
-    return `<div class="qc"><div class="qh"><b>${esc(q.disc)}</b><span>${ce ? 'Certo ou errado' : 'Múltipla escolha'}</span><small>${esc(q.src)}</small>${r ? `<small>· revisão ${r.box} de 5</small>` : ''}</div>
+    return `<div class="qc"><div class="qh"><b>${esc(q.disc)}</b><span class="niv n-${q.niv ? NIVEIS.indexOf(q.niv) : 'x'}">${q.niv ? esc(q.niv) : 'Nível ENEM'}</span><span>${ce ? 'Certo ou errado' : 'Múltipla escolha'}</span><small>${esc(q.src)}</small>${r ? `<small>· revisão ${r.box} de 5</small>` : ''}</div>
 <div class="qb">${q.ctx ? `<div class="ctx">${md(q.ctx)}</div>` : ''}${(q.imgs || []).map(u => `<img src="${esc(u)}" alt="Figura da questão" loading="lazy">`).join('')}
 ${q.en ? `<p class="en">${md(q.en)}</p>` : ''}
 ${q.ops.map((o, i) => { const cl = a != null ? (i === q.ok ? ' right' : i === a ? ' wrong' : '') : ''; return `<button class="op${cl}" data-e="resp" data-v="${i}"${a != null ? ' disabled' : ''}><i>${letra(i)}</i><span>${md(o)}${q.opImg && q.opImg[i] ? `<img src="${esc(q.opImg[i])}" alt="Alternativa ${letra(i)}" loading="lazy">` : ''}</span></button>`; }).join('')}
@@ -325,13 +360,20 @@ ${a !== q.ok ? '<small>Ela foi para a sua lista de revisão: volta amanhã, depo
     const e = garantir();
     const ds = discsFoco();
     const extra = [...new Set([...locais().map(q => q.disc), ...Object.keys(ENEM)])].filter(d => !ds.includes(d)).sort();
-    const st = X.stats(), hj = S().hist.filter(h => isoDe(h.t) === hoje()), ok = hj.filter(h => h.ok).length;
+    const hj = S().hist.filter(h => isoDe(h.t) === hoje()), ok = hj.filter(h => h.ok).length;
     if (!e.q && !ocupado && !erro) setTimeout(() => tarefa('prox', proxima), 0);
+    // Quadro da disciplina escolhida: quantas questões há por nível e o acerto da pessoa em cada nível
+    const d = e.disc, respondidas = new Set(S().hist.map(h => String(h.id)));
+    const quadro = d ? NIVEIS.map(n => { const t = disponiveis(d, n); const hs = S().hist.filter(h => h.disc === d && h.niv === n); return { n, tot: t.length, ined: t.filter(q => !respondidas.has(q.id)).length, resp: hs.length, acc: hs.length ? Math.round(hs.filter(h => h.ok).length / hs.length * 100) : null }; }) : [];
     return `<div class="two"><div class="stack-gap">
-<div class="ctl"><label>Disciplina <select id="es-disc"><option value="">Escolha automática do robô</option><optgroup label="Do seu concurso">${ds.map(d => `<option${e.disc === d ? ' selected' : ''}>${esc(d)}</option>`).join('')}</optgroup>${extra.length ? `<optgroup label="Outras">${extra.map(d => `<option${e.disc === d ? ' selected' : ''}>${esc(d)}</option>`).join('')}</optgroup>` : ''}</select></label>
+<div class="ctl"><label>Disciplina <select id="es-disc"><option value="">Escolha automática do robô</option><optgroup label="Do seu concurso">${ds.map(x => `<option${e.disc === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}</optgroup>${extra.length ? `<optgroup label="Outras">${extra.map(x => `<option${e.disc === x ? ' selected' : ''}>${esc(x)}</option>`).join('')}</optgroup>` : ''}</select></label>
+<label>Nível <select id="es-niv"><option value="">Automático (acompanha seu acerto)</option>${NIVEIS.map(n => `<option${e.niv === n ? ' selected' : ''}>${n}</option>`).join('')}</select></label>
 ${e.modo === 'revisao' ? '<span class="tag">Modo revisão</span><button class="btn" data-e="modotreino">Voltar ao treino</button>' : ''}</div>
+${aviso && e.modo !== 'revisao' ? `<div class="es-err" role="status">${esc(aviso)}</div>` : ''}
 ${e.q ? vQuestao(e.q) : `<div class="empty">${ocupado ? 'Buscando uma questão para você…' : 'Toque em "Próxima questão" para começar.'}<br><button class="btn pri" data-e="prox" style="margin-top:12px"${ocupado ? ' disabled' : ''}>Próxima questão</button></div>`}</div>
 <div class="stack-gap"><div class="box f"><h3>Hoje</h3><div class="big" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px"><div><small>Respondidas</small><b>${hj.length}</b></div><div><small>Acertos</small><b>${hj.length ? Math.round(ok / hj.length * 100) + '%' : '–'}</b></div></div></div>
+${d ? `<div class="box"><h3>${esc(d)} por nível</h3><table style="margin-top:10px"><thead><tr><th>Nível</th><th>No banco</th><th>Inéditas</th><th>Seu acerto</th></tr></thead><tbody>${quadro.map(x => `<tr><td><span class="niv n-${NIVEIS.indexOf(x.n)}">${x.n}</span></td><td class="n">${x.tot}</td><td class="n">${x.ined}</td><td class="n">${x.acc == null ? '–' : x.acc + '%'}</td></tr>`).join('')}</tbody></table>
+<small style="display:block;margin-top:8px">${ENEM[d] ? 'Esta disciplina também recebe questões reais do ENEM quando o nível está em Automático.' : 'O ENEM não tem esta disciplina.'} ${temIA() ? 'Com o tutor IA ativo, as questões novas não acabam.' : 'Com o tutor IA ativo, o robô cria questões novas sem limite.'}</small></div>` : ''}
 <div class="box"><h3>De onde vêm as questões</h3><ul class="ad" style="margin-top:10px;font-size:15px">
 <li class="y">${X.ICK}<span><b>ENEM</b>: provas reais de 2010 a 2023, para português, matemática, raciocínio, conhecimentos gerais e ciências</span></li>
 <li class="${temIA() ? 'y' : 'no'}">${temIA() ? X.ICK : X.IX}<span><b>Tutor IA</b>: cria questões inéditas no estilo das bancas para qualquer disciplina${temIA() ? '' : ' (ative na aba Tutor IA)'}</span></li>
@@ -409,7 +451,7 @@ ${ocupado === 'iasalva' ? '<p class="note" style="margin-top:10px">Testando a ch
     switch (nome) {
       case 'aba': ir(v); break;
       case 'limpaerro': erro = ''; X.rerender(); break;
-      case 'treinar': e.disc = v || ''; e.modo = 'treino'; if (!e.q || e.resp != null || (v && e.q.disc !== v)) e.q = null; ir('treino'); break;
+      case 'treinar': e.disc = v || ''; e.modo = 'treino'; aviso = ''; if (!e.q || e.resp != null || (v && e.q.disc !== v)) e.q = null; ir('treino'); break;
       case 'revisar': if (pendentes().length) { e.modo = 'revisao'; e.q = null; ir('treino'); } else ir('revisao'); break;
       case 'modotreino': e.modo = 'treino'; e.q = null; salvarERender(); break;
       case 'prox': tarefa('prox', proxima); break;
@@ -422,7 +464,7 @@ ${ocupado === 'iasalva' ? '<p class="note" style="margin-top:10px">Testando a ch
       }); break;
       case 'iaq': tarefa('iaq', async () => {
         const disc = e.q?.disc && e.aba === 'treino' ? e.q.disc : (e.disc || discsFoco()[0]);
-        const novas = await iaQuestoes(disc, v, 3);
+        const novas = await iaQuestoes(disc, v, 3, e.niv || (e.q && e.q.niv) || '');
         if (!novas.length) throw new Error('A IA não conseguiu criar questões agora.');
         e.extras.push(...novas.slice(1)); e.q = novas[0]; e.resp = null; e.expIA = null; e.modo = 'treino'; e.aba = 'treino';
       }); break;
@@ -472,7 +514,8 @@ ${ocupado === 'iasalva' ? '<p class="note" style="margin-top:10px">Testando a ch
       if (t.id === 'ia-key') { ev.preventDefault(); acao('iasalva', '', ctx); return true; }
     }
     if (ev.type === 'change') {
-      if (t.id === 'es-disc') { e.disc = t.value; e.modo = 'treino'; e.q = null; salvarERender(); return true; }
+      if (t.id === 'es-disc') { e.disc = t.value; e.modo = 'treino'; e.q = null; aviso = ''; erro = ''; salvarERender(); return true; }
+      if (t.id === 'es-niv') { e.niv = t.value; e.modo = 'treino'; e.q = null; aviso = ''; erro = ''; salvarERender(); return true; }
       if (t.id === 'es-meta') { e.meta = +t.value; salvarERender(); return true; }
     }
     return false;

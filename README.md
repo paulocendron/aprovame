@@ -10,7 +10,7 @@ App de estudos para concursos públicos. Um robô busca todos os dias os concurs
 - `index.html` é o app. Ele lê `dados/concursos.json`.
 - `estudo.js` é a aba **Meu estudo**, o robô de estudo. Tudo funciona no navegador, sem servidor:
   - missões do dia montadas a partir do concurso foco e do seu desempenho;
-  - treino com questões reais do ENEM ([enem.dev](https://enem.dev), de 2010 a 2023) e do banco do app;
+  - treino com questões reais do ENEM ([enem.dev](https://enem.dev), de 2010 a 2023) e do banco do app (`questoes.js`, com nível fácil, médio ou difícil). O robô nunca troca a disciplina escolhida: quando as questões inéditas acabam, repete as mais antigas e avisa;
   - revisão espaçada dos erros: cada erro volta em 1, 3, 7, 15 e 30 dias;
   - pesquisa na Wikipédia em português, com o texto aberto dentro do site e anotações;
   - perfil de habilidades com radar, evolução de 14 dias, nível e conquistas;
