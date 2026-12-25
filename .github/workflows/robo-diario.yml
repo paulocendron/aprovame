@@ -29,6 +29,8 @@ jobs:
       url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main   # sempre a versão mais recente, mesmo ao refazer uma execução antiga
 
       - uses: actions/setup-node@v4
         with:
@@ -46,7 +48,8 @@ jobs:
             echo "Nada mudou desde a última busca."
           else
             git commit -m "Dados de concursos de $(date +%d/%m/%Y)"
-            git push
+            git pull --rebase -X theirs origin main
+            git push origin HEAD:main
           fi
 
       - name: Montar o site
