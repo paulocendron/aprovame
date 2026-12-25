@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AprovaMe</title>
-<meta name="claude:search" content="AprovaMe é um aplicativo de estudos para concursos públicos que mostra concursos com inscrições abertas, coletados por um robô em fontes públicas e gratuitas. A pessoa filtra por prazo, estado, esfera, área e escolaridade, abre a prévia de cada concurso com salário, vagas e cargos, monta um plano de estudo semanal, resolve questões com explicações e acompanha um índice de prontidão. Também traz alertas de novos editais, de vagas para professor e de diários oficiais municipais. Visual de app em azul-cobalto com destaques em laranja.">
+<meta name="claude:search" content="AprovaMe é um aplicativo de estudos para concursos públicos que mostra concursos com inscrições abertas, coletados por um robô em fontes públicas e gratuitas. A pessoa busca por cargo, órgão ou cidade e filtra por esfera (federal, estadual, municipal), estado, área, vínculo efetivo ou temporário, escolaridade, salário e prazo, abre a prévia de cada concurso com salário, vagas e cargos, estuda na aba Meu estudo com missões diárias, questões reais do ENEM, revisão espaçada dos erros, pesquisa na Wikipédia, um tutor de IA opcional e um perfil de habilidades com radar e evolução, além de um plano semanal. Também traz alertas de novos editais, de vagas para professor e de diários oficiais municipais. Visual de app em azul-cobalto com destaques em laranja.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -50,8 +50,31 @@ button{cursor:pointer}
 .stats div b{display:block;font-size:34px;font-weight:800;line-height:1}
 .stats div span{font-size:14px;color:#dfe5ff}
 .stats .hl b{color:#ffb38f}
-.search{display:flex;margin-top:22px;max-width:640px;background:#fff;border-radius:14px;padding:4px}
+.search{display:flex;margin-top:22px;max-width:760px;background:#fff;border-radius:14px;padding:4px;gap:4px}
 .search input{flex:1;border:0;background:none;padding:10px 14px;color:#11142a;outline:none;min-height:46px}
+.sug{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.sug button{min-height:40px;padding:0 14px;border-radius:99px;border:1px solid rgb(255 255 255/.4);background:rgb(255 255 255/.08);color:#fff;font-weight:600;font-size:14px}
+.sug button:hover,.sug button.on{background:#fff;color:#2340d8}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:24px;max-width:1000px}
+.tiles button{text-align:left;border:0;border-radius:16px;padding:14px 16px;background:rgb(255 255 255/.12);color:#fff;min-height:84px}
+.tiles button:hover,.tiles button.on{background:#fff;color:#2340d8}
+.tiles b{display:block;font-size:30px;font-weight:800;line-height:1.05}
+.tiles span{font-size:14px;font-weight:600}
+.filt label{display:grid;gap:2px}
+.filt label small{font-weight:600}
+.filt .btn{align-self:end}
+.ab{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:8px;margin-bottom:28px}
+.ab button{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 10px;align-items:center;text-align:left;border:1px solid var(--ln);background:var(--bg);border-radius:12px;padding:10px 12px;min-height:56px;font-weight:600;font-size:15px}
+.ab button:hover,.ab button.on{border-color:var(--co)}
+.ab button.on{background:color-mix(in srgb,var(--co) 10%,var(--bg))}
+.ab i{grid-column:1/-1;height:6px;border-radius:6px;background:var(--p);overflow:hidden;display:block}
+.ab em{display:block;height:100%;background:var(--co)}
+.sec{margin-bottom:36px}
+.sec .vh{margin-bottom:14px;align-items:center}
+.tags{display:flex;flex-wrap:wrap;gap:6px}
+.tags span{font-size:12.5px;font-weight:600;padding:2px 9px;border-radius:8px;background:var(--p);color:var(--mu)}
+.tags span.v{background:color-mix(in srgb,var(--co) 12%,transparent);color:var(--co)}
+@media(max-width:700px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.filt label{flex:1 1 140px}.filt select{width:100%}}
 .search:focus-within{outline:3px solid var(--ac)}
 .upd{font-size:13px;color:#c9d1ff;margin-top:14px}
 .filt{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:16px max(16px,3vw);border-bottom:1px solid var(--ln);background:var(--p)}
@@ -158,6 +181,46 @@ input[type=range]{width:180px;accent-color:var(--co);height:44px}
 .src .okk{color:var(--ok);font-weight:700}.src .err{color:var(--bad);font-weight:700}
 .stack-gap{display:flex;flex-direction:column;gap:22px}
 .ld{padding:60px 20px;text-align:center;color:var(--mu)}
+.es-top{display:flex;flex-wrap:wrap;gap:18px 28px;align-items:center;margin-bottom:18px}
+.ring{--p:0;width:104px;height:104px;border-radius:50%;background:conic-gradient(var(--ac) calc(var(--p)*1%),var(--p2,var(--p)) 0);display:grid;place-items:center;text-align:center;position:relative;flex:none}
+.ring{background:conic-gradient(var(--ac) calc(var(--p)*1%),var(--ln) 0)}
+.ring::before{content:"";position:absolute;inset:10px;border-radius:50%;background:var(--bg)}
+.ring b,.ring small{position:relative;display:block;line-height:1.1}.ring b{font-size:28px;font-weight:800}
+.es-k{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;flex:1;min-width:260px}
+.es-k div{background:var(--p);border-radius:14px;padding:10px 12px}.es-k b{display:block;font-size:19px;font-weight:800}
+.es-nav{margin-bottom:22px}
+.es-err{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between;background:color-mix(in srgb,var(--ac) 14%,var(--bg));border:1px solid var(--ac);border-radius:14px;padding:10px 14px;margin-bottom:18px}
+.es-tt{display:block;color:var(--co);font-weight:800}
+.miss{list-style:none;margin:14px 0 18px;padding:0;display:grid;gap:10px}
+.miss li{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px;border:1px solid var(--ln);border-radius:14px}
+.miss li.feito{background:color-mix(in srgb,var(--ok) 8%,var(--bg));border-color:color-mix(in srgb,var(--ok) 40%,transparent)}
+.miss .ck{width:30px;height:30px;border-radius:50%;border:2px solid var(--ln);display:grid;place-items:center;font-weight:800;color:#fff}
+.miss li.feito .ck{background:var(--ok);border-color:var(--ok)}
+.miss .bar{margin-top:6px;height:6px}
+.miss li.feito .bar em{background:var(--ok)}
+.es-meta{display:flex;gap:10px;align-items:center;font-weight:600}
+.qb img,.ctx img,.op img{max-width:100%;height:auto;display:block;margin:8px 0;border-radius:8px;background:#fff}
+.ctx{font-size:16px;max-height:420px;overflow:auto;padding:12px 14px;background:var(--p);border-radius:12px}
+.rl{list-style:none;margin:0;padding:0}
+.rl li{display:flex;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid var(--ln)}
+.rl li>span:first-child,.rl .lk{flex:1;display:flex;flex-direction:column}
+.rl .lk{text-align:left;border:0;background:none;padding:4px 0;color:var(--ink);min-height:44px}
+.rl .lk:hover b{color:var(--co)}
+.art .txt{max-height:560px;overflow:auto;font-size:16px;line-height:1.65}
+.art .txt p{margin:0 0 12px;max-width:70ch}
+.radar{width:100%;max-width:420px;display:block;margin:6px auto 0}
+.evo{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;align-items:end;height:130px;margin:14px 0 8px}
+.evo div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.evo span{width:100%;min-height:3px;border-radius:5px 5px 2px 2px;display:block}
+.evo small{font-size:11px}
+.pills span.got{background:color-mix(in srgb,var(--ok) 15%,var(--bg));color:var(--ok);font-weight:700}
+.chat{display:flex;flex-direction:column;gap:10px;max-height:520px;overflow:auto;padding:4px}
+.msg{max-width:88%;padding:10px 14px;border-radius:16px;font-size:15.5px}
+.msg.u{align-self:flex-end;background:var(--co);color:#fff;border-bottom-right-radius:4px}
+.msg.a{align-self:flex-start;background:var(--p);border-bottom-left-radius:4px}
+.passos{margin:12px 0;padding-left:20px;display:grid;gap:6px}
+textarea{font:inherit;border:1px solid var(--ln);border-radius:12px;padding:10px;background:var(--bg);color:var(--ink)}
+@media(max-width:600px){.es-k{grid-template-columns:repeat(2,minmax(0,1fr))}.miss li{grid-template-columns:30px minmax(0,1fr)}.miss li .btn{grid-column:2}}
 @media(max-width:1000px){.two{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:899px){
 .app{grid-template-columns:minmax(0,1fr)}
@@ -181,9 +244,8 @@ main{padding-bottom:86px}
 <nav class="side" aria-label="Seções">
   <div class="brand"><span class="logo"><svg viewBox="0 0 24 24" style="stroke:#fff"><path d="M5 12l4 4 10-10"/></svg></span>AprovaMe</div>
   <a href="#concursos"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M21 21l-5-5"/></svg>Concursos</a>
+  <a href="#estudo"><svg viewBox="0 0 24 24"><path d="M2 6.5C4.5 5 8 5 12 7c4-2 7.5-2 10-.5V19c-2.5-1.5-6-1.5-10 .5-4-2-7.5-2-10-.5z"/><path d="M12 7v12.5"/></svg>Meu estudo</a>
   <a href="#plano"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Plano</a>
-  <a href="#questoes"><svg viewBox="0 0 24 24"><path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>Questões</a>
-  <a href="#desempenho"><svg viewBox="0 0 24 24"><path d="M5 20V11M12 20V4M19 20v-6"/></svg>Desempenho</a>
   <a href="#alertas"><svg viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>Alertas<span class="dot" id="navdot" hidden></span></a>
   <div class="foot" id="foot">Concursos coletados pelo robô do AprovaMe em fontes públicas.</div>
 </nav>
@@ -196,37 +258,41 @@ main{padding-bottom:86px}
 
   <section class="view" id="v-concursos">
     <div class="band hero">
-      <h1>Concursos com inscrições abertas</h1>
-      <p>O robô do AprovaMe lê a lista pública do PCI Concursos e os diários oficiais municipais do Querido Diário, e organiza tudo pelo que combina com o seu perfil.</p>
-      <div class="stats" id="hstats"></div>
-      <div class="search"><input id="fq" type="search" placeholder="Buscar órgão, cidade, cargo ou área" aria-label="Buscar concursos"></div>
+      <h1>Concursos e seleções abertos em todo o Brasil</h1>
+      <p>Federais, estaduais e municipais, de todas as áreas, efetivos e temporários. Busque por cargo, órgão ou cidade e refine com os filtros.</p>
+      <div class="search"><input id="fq" type="search" placeholder="Ex.: analista, informática, enfermeiro, Receita Federal, Curitiba" aria-label="Buscar concursos"><button class="btn acc" id="fgo" type="button">Buscar</button></div>
+      <div class="sug" id="sug" aria-label="Buscas rápidas"></div>
+      <div class="tiles" id="tiles"></div>
       <div class="upd" id="upd"></div>
     </div>
-    <div class="filt">
-      <div class="chips" id="fpz"></div>
-      <select id="fuf" aria-label="Estado"></select>
-      <select id="fesf" aria-label="Esfera"><option value="">Todas as esferas</option><option>Federal</option><option>Estadual</option><option>Municipal</option></select>
-      <select id="farea" aria-label="Área"></select>
-      <select id="fniv" aria-label="Escolaridade"><option value="">Qualquer nível</option><option>Fundamental</option><option>Médio</option><option>Técnico</option><option>Superior</option></select>
-      <label class="sw"><input type="checkbox" id="fprof">Só professor e tutor</label>
-      <select id="ford" aria-label="Ordenar"><option value="match">Mais compatíveis</option><option value="prazo">Prazo terminando</option><option value="sal">Maior salário</option><option value="vagas">Mais vagas</option></select>
+    <div class="filt" id="filt">
+      <label><small>Esfera</small><select id="fesf"><option value="">Todas</option><option value="Federal">Federal e nacional</option><option>Estadual</option><option>Municipal</option></select></label>
+      <label><small>Estado</small><select id="fuf"></select></label>
+      <label><small>Área</small><select id="farea"></select></label>
+      <label><small>Vínculo</small><select id="fvin"><option value="">Todos</option><option>Efetivo</option><option>Temporário ou substituto</option><option>Estágio</option></select></label>
+      <label><small>Escolaridade</small><select id="fniv"><option value="">Qualquer</option><option>Fundamental</option><option>Médio</option><option>Técnico</option><option>Superior</option></select></label>
+      <label><small>Salário a partir de</small><select id="fsal"><option value="0">Qualquer</option><option value="2000">R$ 2 mil</option><option value="3000">R$ 3 mil</option><option value="5000">R$ 5 mil</option><option value="8000">R$ 8 mil</option><option value="12000">R$ 12 mil</option></select></label>
+      <label><small>Prazo</small><select id="fpz"><option value="todos">Qualquer</option><option value="semana">Encerram em 7 dias</option><option value="novos">Novos</option><option value="prorrog">Prorrogados</option><option value="seg">Seguindo</option></select></label>
+      <label><small>Ordenar por</small><select id="ford"><option value="sal">Maior salário</option><option value="prazo">Prazo terminando</option><option value="vagas">Mais vagas</option><option value="match">Mais compatíveis comigo</option></select></label>
+      <button class="btn" id="fclr" type="button">Limpar filtros</button>
     </div>
-    <div class="wrap">
+    <div class="wrap" id="res">
       <p class="note" id="cnt">Carregando concursos…</p>
-      <div class="grid" id="list"></div>
+      <div id="areas"></div>
+      <div id="list"></div>
       <div class="more" id="more"></div>
     </div>
   </section>
 
   <section class="view" id="v-plano" hidden><div class="wrap" id="plano"><div class="ld">Carregando…</div></div></section>
-  <section class="view" id="v-questoes" hidden><div class="wrap" id="quest"><div class="ld">Carregando…</div></div></section>
-  <section class="view" id="v-desempenho" hidden><div class="wrap" id="desemp"><div class="ld">Carregando…</div></div></section>
+  <section class="view" id="v-estudo" hidden><div class="wrap" id="estudo"><div class="ld">Carregando…</div></div></section>
   <section class="view" id="v-alertas" hidden><div class="wrap" id="alert"><div class="ld">Carregando…</div></div></section>
 </main>
 </div>
 
 <div class="dr" id="dr" hidden><div class="pane" id="pane" role="dialog" aria-modal="true" aria-label="Prévia do concurso"></div></div>
 
+<script src="estudo.js"></script>
 <script>
 {
 const T=new Date();T.setHours(0,0,0,0);
@@ -256,7 +322,10 @@ const TPL={
  'Fiscal e controle':[['Direito Administrativo',15],['Língua Portuguesa',10],['Direito Constitucional',10],['Raciocínio Lógico',10],['Matemática',10]],
  'Bancária':[['Conhecimentos Bancários',15],['Informática',10],['Língua Portuguesa',10],['Matemática',10]],
  'Tecnologia':[['Informática',30],['Língua Portuguesa',10],['Raciocínio Lógico',10]],
- 'Engenharia':[['Conhecimentos Específicos',30],['Língua Portuguesa',10],['Raciocínio Lógico',10]],
+ 'Engenharia e arquitetura':[['Conhecimentos Específicos',30],['Língua Portuguesa',10],['Raciocínio Lógico',10]],
+ 'Assistência social':[['Conhecimentos Específicos',20],['Língua Portuguesa',10],['Direito Constitucional',5],['Raciocínio Lógico',5]],
+ 'Serviços e operacional':[['Língua Portuguesa',10],['Matemática',10],['Conhecimentos Específicos',10]],
+ 'Diversas áreas':[['Língua Portuguesa',15],['Raciocínio Lógico',10],['Informática',10],['Conhecimentos Específicos',15]],
  'Administrativa':[['Língua Portuguesa',15],['Raciocínio Lógico',10],['Informática',10],['Direito Administrativo',10],['Direito Constitucional',5]]};
 
 // Questões de exemplo, escritas no estilo das bancas
@@ -283,30 +352,31 @@ const Q=[
 {id:19,disc:'Conhecimentos Bancários',est:'estilo Cesgranrio',ops:CE,ok:0,en:'O Copom, do Banco Central do Brasil, é o órgão responsável por definir a meta da taxa Selic.',exp:'Certo. O Comitê de Política Monetária se reúne a cada 45 dias, aproximadamente, e define a meta da Selic.'},
 {id:20,disc:'Conhecimentos Específicos',est:'exemplo genérico',ops:CE,ok:0,en:'Em concursos com prova de conhecimentos específicos, o conteúdo dessa parte é definido pelo edital de acordo com o cargo escolhido.',exp:'Certo. Cada cargo tem seu próprio conteúdo programático no edital. No app final, essa parte é preenchida com questões de provas anteriores do mesmo cargo.'}
 ];
-const SEED={'Língua Portuguesa':[18,25],'Direito Constitucional':[12,20],'Direito Administrativo':[9,18],'Raciocínio Lógico':[6,15],'Informática':[14,16],'Conhecimentos Pedagógicos':[7,10],'Legislação Educacional':[4,6],'Matemática':[3,5],'Conhecimentos Bancários':[2,6],'Legislação do SUS':[5,9]};
-const RK=[['marina.estuda',88],['concurseiro_rs',81],['joao.foco',76],['ana.revisa',71],['leo_tecnico',63],['bia.revisao',57],['rafa2027',49]];
 const PREF=[['novos','Novos concursos nas minhas áreas'],['prof','Editais para professor'],['tutor','Vagas de tutor online e EAD'],['prazo','Inscrições perto de encerrar'],['dom','Diários oficiais municipais']];
 
 let C=[],DOM=[],META={},IDX={};
-const DEF={alvo:null,hist:[],done:[],seg:[],lidos:[],f:{q:'',pz:'todos',uf:'',esf:'',area:'',niv:'',prof:false,ord:'match'},lim:48,h:15,dias:[1,1,1,1,1,1,0],prova:{},perfil:{esc:'Superior',uf:'RS',areas:['Educação','Administrativa','Tribunais e jurídico']},pref:{novos:true,prof:true,tutor:true,prazo:true,dom:true},qd:'',qi:0,ans:null,det:null};
+const DEF={alvo:null,hist:[],done:[],seg:[],lidos:[],f:{q:'',pz:'todos',uf:'',esf:'',area:'',vin:'',niv:'',sal:0,ord:'sal'},lim:48,h:15,dias:[1,1,1,1,1,1,0],prova:{},perfil:{esc:'Superior',uf:'RS',areas:[]},pref:{novos:true,prof:true,tutor:true,prazo:true,dom:true},est:null,det:null};
 let S;
-function save(){try{localStorage.setItem('aprovame-v1',JSON.stringify(S))}catch(e){}}
+function save(){try{localStorage.setItem('aprovame-v2',JSON.stringify(S))}catch(e){}}
 
 const byId=id=>IDX[id];
 const foco=()=>byId(S.alvo)||C[0];
 function conv(r){const cg=r.cargos&&!/^v[aá]rios cargos$/i.test(r.cargos)?r.cargos.split(/,\s*/).filter(Boolean):[];
- return {...r,dias:r.inscricaoAte?dias(r.inscricaoAte):999,cg,disc:TPL[r.area]||TPL.Administrativa,corte:70,cor:pal(r.id)}}
+ const areas=r.areas&&r.areas.length?r.areas:[r.area||'Diversas áreas'];const area=r.area||areas[0];
+ return {...r,areas,area,vinculo:r.vinculo||'Efetivo',professor:!!(r.professor||r.tipo==='professor'),tutor:!!(r.tutor||r.tipo==='tutor'),dias:r.inscricaoAte?dias(r.inscricaoAte):999,cg,disc:TPL[area]||TPL['Diversas áreas'],corte:70,cor:pal(r.id)}}
+const ESF={Federal:'Federal e nacional',Estadual:'Estadual',Municipal:'Municipal'};
+const meuArea=c=>!S.perfil.areas.length||c.areas.some(a=>S.perfil.areas.includes(a));
 function match(c){const p=S.perfil;let s=0;
- if(p.areas.includes(c.area))s+=45;
+ s+=!p.areas.length?30:c.areas.some(a=>p.areas.includes(a))?45:0;
  if(!c.niveis.length||c.niveis.some(n=>(NIV[n]??2)<=NIV[p.esc]))s+=25;
  s+=c.dias>=3?15:8;
  if(c.uf==='Nacional'||c.uf===p.uf)s+=15;return s}
 const prazoTxt=c=>c.dias===0?'encerram hoje':c.dias===1?'encerram amanhã':`faltam ${c.dias} dias`;
 const vagasTxt=c=>c.vagas?nf(c.vagas):c.cadastroReserva?'Cadastro reserva':'Ver edital';
-const tipoTag=c=>c.tipo==='concurso'?'':`<span class="tag">${c.tipo==='professor'?'Professor':'Tutor online'}</span>`;
+const tags=c=>`<div class="tags"><span class="v">${esc(c.vinculo)}</span>${c.areas.slice(0,3).map(a=>`<span>${esc(a)}</span>`).join('')}${c.areas.length>3?`<span>+${c.areas.length-3}</span>`:''}</div>`;
 const cargo1=c=>c.cg.length?c.cg[0]:'Vários cargos';
 
-function stats(){const s={};for(const k in SEED)s[k]={ok:SEED[k][0],n:SEED[k][1]};
+function stats(){const s={};
  for(const h of S.hist){(s[h.disc]??={ok:0,n:0});s[h.disc].n++;if(h.ok)s[h.disc].ok++}return s}
 function ready(c){const st=stats();let a=0,w=0;
  for(const [n,q] of c.disc){const s=st[n];const acc=s&&s.n?s.ok/s.n:0;const cov=s?Math.min(s.n/20,1):0;a+=q*acc*(.6+.4*cov);w+=q}
@@ -315,9 +385,9 @@ const verd=(s,c)=>s>=c.corte+8?'Preparado':s>=c.corte?'Na nota de corte':s>=c.co
 
 /* ---------- Alertas a partir dos dados coletados ---------- */
 function alerts(){const p=S.perfil,out=[];
- for(const c of C)if(c.novo&&p.areas.includes(c.area))out.push({id:'n:'+c.id,k:c.tipo==='tutor'?'tutor':c.tipo==='professor'?'prof':'novos',t:'Novo concurso na sua área',d:`${c.org}: ${vagasTxt(c)} vagas${c.salario?`, até ${brl(c.salario)}`:''}. Inscrições até ${fdate(c.inscricaoAte)}.`,c:c.id,q:'novo'});
- C.filter(c=>c.tipo==='tutor').slice(0,6).forEach(c=>out.push({id:'t:'+c.id,k:'tutor',t:'Vaga de tutor',d:`${c.org}: ${c.titulo}`,c:c.id,q:fdate(c.inscricaoAte)}));
- C.filter(c=>c.tipo==='professor'&&c.uf===p.uf).sort((a,b)=>(b.salario||0)-(a.salario||0)).slice(0,5).forEach(c=>out.push({id:'p:'+c.id,k:'prof',t:`Professor em ${p.uf}`,d:`${c.org}: ${c.salario?`até ${brl(c.salario)}`:'salário no edital'}. Inscrições até ${fdate(c.inscricaoAte)}.`,c:c.id,q:prazoTxt(c)}));
+ for(const c of C)if(c.novo&&meuArea(c))out.push({id:'n:'+c.id,k:'novos',t:'Novo concurso na sua área',d:`${c.org}: ${vagasTxt(c)} vagas${c.salario?`, até ${brl(c.salario)}`:''}. Inscrições até ${fdate(c.inscricaoAte)}.`,c:c.id,q:'novo'});
+ C.filter(c=>c.tutor).slice(0,6).forEach(c=>out.push({id:'t:'+c.id,k:'tutor',t:'Vaga de tutor',d:`${c.org}: ${c.titulo}`,c:c.id,q:fdate(c.inscricaoAte)}));
+ C.filter(c=>c.professor&&c.uf===p.uf).sort((a,b)=>(b.salario||0)-(a.salario||0)).slice(0,5).forEach(c=>out.push({id:'p:'+c.id,k:'prof',t:`Professor em ${p.uf}`,d:`${c.org}: ${c.salario?`até ${brl(c.salario)}`:'salário no edital'}. Inscrições até ${fdate(c.inscricaoAte)}.`,c:c.id,q:prazoTxt(c)}));
  C.filter(c=>c.dias<=3&&(S.seg.includes(c.id)||match(c)>=85)).slice(0,6).forEach(c=>out.push({id:'z:'+c.id+':'+c.inscricaoAte,k:'prazo',t:`Inscrições ${prazoTxt(c)}`,d:`${c.org} · ${cargo1(c)}`,c:c.id,q:fdate(c.inscricaoAte)}));
  for(const g of DOM)out.push({id:'d:'+g.id,k:g.tags.includes('tutor')?'tutor':g.tags.includes('professor')?'prof':'dom',t:`Diário oficial de ${g.municipio} (${g.uf})`,d:g.trecho,pdf:g.pdf,q:fdate(g.data)});
  return out.filter(a=>S.pref[a.k]||(a.k!=='dom'&&a.pdf&&S.pref.dom))}
@@ -328,55 +398,71 @@ function meta(){const c=foco();if(!c)return;
  for(const id of ['#navdot','#belldot']){$(id).textContent=un>99?'99+':un||'';$(id).hidden=!un}}
 
 /* ---------- Concursos ---------- */
-function list(){const f=S.f,q=norm(f.q.trim());
+const ativo=()=>{const f=S.f;return !!(f.q.trim()||f.esf||f.uf||f.area||f.vin||f.niv||+f.sal||f.pz!=='todos')};
+function list(semArea){const f=S.f,ws=norm(f.q.trim()).split(/\s+/).filter(Boolean);
  const r=C.filter(c=>(f.pz==='todos'||(f.pz==='semana'&&c.dias<=7)||(f.pz==='novos'&&c.novo)||(f.pz==='seg'&&S.seg.includes(c.id))||(f.pz==='prorrog'&&c.prorrogado))
-  &&(!f.uf||c.uf===f.uf)&&(!f.esf||c.esfera===f.esf)&&(!f.area||c.area===f.area)&&(!f.niv||c.niveis.includes(f.niv))&&(!f.prof||c.tipo!=='concurso')
-  &&(!q||c._q.includes(q)));
+  &&(!f.uf||c.uf===f.uf)&&(!f.esf||c.esfera===f.esf)&&(semArea||!f.area||c.areas.includes(f.area))&&(!f.vin||c.vinculo===f.vin)&&(!f.niv||c.niveis.includes(f.niv))
+  &&(!+f.sal||(c.salario||0)>=+f.sal)&&ws.every(w=>c._q.includes(w)));
  const o={match:(a,b)=>match(b)-match(a)||(b.salario||0)-(a.salario||0),sal:(a,b)=>(b.salario||0)-(a.salario||0),prazo:(a,b)=>a.dias-b.dias,vagas:(a,b)=>(b.vagas||0)-(a.vagas||0)};
- return r.sort(o[f.ord])}
-function card(c){const m=match(c);return `<article class="card" data-id="${esc(c.id)}" tabindex="0" aria-label="${esc(c.org)}, ver prévia">
-<div class="ch"><span class="mono" style="background:${c.cor}">${esc(c.sigla)}</span><div><b>${esc(c.org)}</b><small>${c.esfera} · ${esc(c.uf)} · ${esc(c.area)}</small></div>${c.novo?'<span class="new">Novo</span>':''}</div>
+ return r.sort(o[f.ord]||o.sal)}
+// Amostra variada: alterna entre áreas, do maior salário para o menor
+function variado(arr,n){const g={};for(const c of arr.slice().sort((a,b)=>(b.salario||0)-(a.salario||0)))(g[c.area]??=[]).push(c);
+ const filas=Object.values(g).sort((a,b)=>(b[0].salario||0)-(a[0].salario||0)),out=[];
+ while(out.length<n&&filas.some(x=>x.length))for(const x of filas){if(x.length&&out.length<n)out.push(x.shift())}return out}
+function card(c){return `<article class="card" data-id="${esc(c.id)}" tabindex="0" aria-label="${esc(c.org)}, ver prévia">
+<div class="ch"><span class="mono" style="background:${c.cor}">${esc(c.sigla)}</span><div><b>${esc(c.org)}</b><small>${ESF[c.esfera]} · ${esc(c.uf)}</small></div>${c.novo?'<span class="new">Novo</span>':''}</div>
 <h3>${esc(cargo1(c))}${c.cg.length>1?` <small>+${c.cg.length-1} cargo${c.cg.length>2?'s':''}</small>`:''}</h3>
+${tags(c)}
 <div class="kv"><div><small>Salário até</small><b>${c.salario?brl(c.salario):'No edital'}</b></div><div><small>Vagas</small><b>${vagasTxt(c)}</b></div><div><small>Nível</small><b>${esc(c.niveis.join(', ')||'–')}</b></div></div>
-<div class="row"><span class="st${c.prorrogado?' pr':''}">${c.prorrogado?'Inscrições prorrogadas':'Inscrições abertas'}</span>${tipoTag(c)}${S.seg.includes(c.id)?'<small>Seguindo</small>':''}</div>
-<p class="pz">Até ${fdate(c.inscricaoAte)} · ${c.dias<=7?`<b class="hot">${prazoTxt(c)}</b>`:prazoTxt(c)}</p>
-<div class="mt"><span>Compatível com seu perfil</span><b>${m}%</b><i><em style="width:${m}%"></em></i></div></article>`}
-function rList(){const r=list();
- $('#cnt').textContent=`${nf(r.length)} de ${nf(C.length)} concursos`;
- $('#list').innerHTML=r.length?r.slice(0,S.lim).map(card).join(''):'<div class="empty">Nenhum concurso com esses filtros. Ative um alerta para ser avisado quando abrir.</div>';
+<p class="pz"><span class="st${c.prorrogado?' pr':''}">${c.prorrogado?'Prorrogado':'Aberto'}</span> até ${fdate(c.inscricaoAte)} · ${c.dias<=7?`<b class="hot">${prazoTxt(c)}</b>`:prazoTxt(c)}${S.seg.includes(c.id)?' · seguindo':''}</p></article>`}
+const SEC=[['Federal','Federais e nacionais','Órgãos federais, institutos e universidades federais, conselhos profissionais e estatais.'],['Estadual','Estaduais','Governos estaduais, tribunais, polícias, universidades e fundações estaduais.'],['Municipal','Municipais','Prefeituras, câmaras de vereadores e autarquias municipais.']];
+function rAreas(){const base=list(true),cnt={};for(const c of base)for(const a of c.areas)cnt[a]=(cnt[a]||0)+1;
+ const ar=Object.entries(cnt).sort((a,b)=>b[1]-a[1]),mx=ar.length?ar[0][1]:1;
+ $('#areas').innerHTML=ar.length?`<h2 style="margin-bottom:12px">Por área</h2><div class="ab">${ar.map(([a,n])=>`<button data-ar="${esc(a)}" class="${S.f.area===a?'on':''}" aria-pressed="${S.f.area===a}"><span>${esc(a)}</span><b>${nf(n)}</b><i><em style="width:${n/mx*100}%"></em></i></button>`).join('')}</div>`:''}
+function rList(){rAreas();
+ if(!ativo()){
+  $('#cnt').textContent='Uma amostra de cada esfera, alternando as áreas. Use a busca, as áreas ou os filtros para ver todos.';
+  $('#list').innerHTML=SEC.map(([k,t,d])=>{const it=C.filter(c=>c.esfera===k);return `<section class="sec"><div class="vh"><div><h2>${t} <small>${nf(it.length)} abertos</small></h2><p>${d}</p></div><button class="btn" data-esf="${k}">Ver todos os ${t.toLowerCase()}</button></div><div class="grid">${variado(it,8).map(card).join('')}</div></section>`}).join('');
+  $('#more').innerHTML='';return}
+ const r=list();
+ $('#cnt').textContent=`${nf(r.length)} ${r.length===1?'concurso encontrado':'concursos encontrados'} de ${nf(C.length)} abertos`;
+ $('#list').innerHTML=r.length?`<div class="grid">${r.slice(0,S.lim).map(card).join('')}</div>`:'<div class="empty">Nenhum concurso com essa busca e esses filtros. Tente outra palavra ou limpe os filtros.</div>';
  $('#more').innerHTML=r.length>S.lim?`<button class="btn" data-more>Mostrar mais ${nf(Math.min(48,r.length-S.lim))} de ${nf(r.length-S.lim)} restantes</button>`:''}
+const SUG=['Analista','Informática','Técnico','Administrativo','Enfermeiro','Médico','Professor','Policial','Engenheiro','Contador','Advogado','Motorista'];
 function rConc(){
- $('#hstats').innerHTML=[[C.length,'com inscrições abertas'],[C.filter(c=>c.dias<=7).length,'encerram em até 7 dias','hl'],[C.filter(c=>c.tipo!=='concurso').length,'com vagas para professor ou tutor'],[META.primeiraExecucao?DOM.length:C.filter(c=>c.novo).length,META.primeiraExecucao?'editais em diários municipais':'novos desde a última busca']].map(([n,t,k])=>`<div class="${k||''}"><b>${nf(n)}</b><span>${t}</span></div>`).join('');
+ const n=k=>C.filter(c=>c.esfera===k).length;
+ $('#tiles').innerHTML=[['','Todos abertos',C.length],['Federal','Federais e nacionais',n('Federal')],['Estadual','Estaduais',n('Estadual')],['Municipal','Municipais',n('Municipal')]].map(([k,t,v])=>`<button data-esf="${k}" class="${S.f.esf===k?'on':''}" aria-pressed="${S.f.esf===k}"><b>${nf(v)}</b><span>${t}</span></button>`).join('');
+ const qn=norm(S.f.q.trim());
+ $('#sug').innerHTML=SUG.map(w=>`<button data-sug="${w}" class="${qn===norm(w)?'on':''}">${w}</button>`).join('');
  const g=new Date(META.geradoEm);
- $('#upd').innerHTML=`Atualizado pelo robô em ${g.toLocaleDateString('pt-BR')} às ${g.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · fonte principal: <a href="https://www.pciconcursos.com.br/concursos/" target="_blank" rel="noopener">PCI Concursos</a>`;
- $('#fpz').innerHTML=[['todos','Todos'],['semana','Encerram em 7 dias'],['novos','Novos'],['prorrog','Prorrogados'],['seg','Seguindo']].map(([k,t])=>`<button data-pz="${k}" class="${S.f.pz===k?'on':''}" aria-pressed="${S.f.pz===k}">${t}</button>`).join('');
+ $('#upd').innerHTML=`Atualizado pelo robô em ${g.toLocaleDateString('pt-BR')} às ${g.toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'})} · ${nf(C.filter(c=>c.dias<=7).length)} encerram em até 7 dias · fonte principal: <a href="https://www.pciconcursos.com.br/concursos/" target="_blank" rel="noopener">PCI Concursos</a>`;
  const ufs=[...new Set(C.map(c=>c.uf))].sort((a,b)=>a==='Nacional'?-1:b==='Nacional'?1:a.localeCompare(b));
- $('#fuf').innerHTML='<option value="">Todos os estados</option>'+ufs.map(u=>`<option${S.f.uf===u?' selected':''}>${esc(u)}</option>`).join('');
- const areas=[...new Set(C.map(c=>c.area))].sort();
- $('#farea').innerHTML='<option value="">Todas as áreas</option>'+areas.map(a=>`<option${S.f.area===a?' selected':''}>${esc(a)}</option>`).join('');
- $('#fq').value=S.f.q;$('#fesf').value=S.f.esf;$('#fniv').value=S.f.niv;$('#fprof').checked=S.f.prof;$('#ford').value=S.f.ord;
+ $('#fuf').innerHTML='<option value="">Todos</option>'+ufs.map(u=>`<option${S.f.uf===u?' selected':''}>${esc(u)}</option>`).join('');
+ const areas=[...new Set(C.flatMap(c=>c.areas))].sort();
+ $('#farea').innerHTML='<option value="">Todas</option>'+areas.map(a=>`<option${S.f.area===a?' selected':''}>${esc(a)}</option>`).join('');
+ $('#fq').value=S.f.q;$('#fesf').value=S.f.esf;$('#fvin').value=S.f.vin;$('#fniv').value=S.f.niv;$('#fsal').value=String(S.f.sal||0);$('#fpz').value=S.f.pz;$('#ford').value=S.f.ord;
  rList()}
 
 /* ---------- Prévia do concurso ---------- */
 function rDet(){const c=byId(S.det);if(!c){closeDet();return}const p=S.perfil,m=match(c),seg=S.seg.includes(c.id);
- const ad=[[p.areas.includes(c.area),p.areas.includes(c.area)?`${c.area} está entre suas áreas de interesse`:`${c.area} não está entre suas áreas de interesse`],
+ const ad=[[meuArea(c),!p.areas.length?'Você ainda não escolheu áreas de interesse (aba Alertas)':meuArea(c)?'Tem vagas nas suas áreas de interesse':'Não tem vagas nas suas áreas de interesse'],
   [!c.niveis.length||c.niveis.some(n=>(NIV[n]??2)<=NIV[p.esc]),`Vagas compatíveis com nível ${p.esc.toLowerCase()}`],
   [c.uf==='Nacional'||c.uf===p.uf,c.uf==='Nacional'?'Vagas em todo o país':`Vagas em ${c.uf}`],
   [c.dias>=3,c.dias>=3?`Ainda há ${c.dias} dias para se inscrever`:`Inscrições ${prazoTxt(c)}`]];
  $('#pane').innerHTML=`<div class="ph"><button class="x" data-close aria-label="Fechar">×</button>
-<div class="row" style="margin-bottom:10px"><span class="st${c.prorrogado?' pr':''}" style="background:#fff">${c.prorrogado?'Inscrições prorrogadas':'Inscrições abertas'}</span>${c.novo?'<span class="new">Novo</span>':''}${c.tipo!=='concurso'?`<span class="new" style="background:#fff;color:#2340d8">${c.tipo==='professor'?'Professor':'Tutor'}</span>`:''}</div>
-<h2 style="font-size:26px">${esc(c.org)}</h2><small>${c.esfera} · ${esc(c.uf)}${c.regiao&&c.uf!=='Nacional'?' · '+esc(c.regiao.toLowerCase()):''} · ${esc(c.area)}</small></div>
+<div class="row" style="margin-bottom:10px"><span class="st${c.prorrogado?' pr':''}" style="background:#fff">${c.prorrogado?'Inscrições prorrogadas':'Inscrições abertas'}</span>${c.novo?'<span class="new">Novo</span>':''}<span class="new" style="background:#fff;color:#2340d8">${esc(c.vinculo)}</span></div>
+<h2 style="font-size:26px">${esc(c.org)}</h2><small>${ESF[c.esfera]} · ${esc(c.uf)}${c.regiao&&c.uf!=='Nacional'?' · '+esc(c.regiao.toLowerCase()):''}</small></div>
 <div class="pb">
-<p style="margin:0;font-size:18px;font-weight:600">${esc(c.titulo)}</p>
+<div><p style="margin:0;font-size:18px;font-weight:600">${esc(c.titulo)}</p>${c.resumo?`<p style="margin:10px 0 0;color:var(--mu)">${esc(c.resumo)}</p>`:''}</div>
 <div class="big"><div><small>Salário até</small><b>${c.salario?brl(c.salario):'No edital'}</b></div><div><small>Vagas</small><b>${vagasTxt(c)}</b></div><div><small>Inscrições até</small><b>${fdate(c.inscricaoAte)}</b></div><div><small>Compatível</small><b style="color:var(--ac)">${m}%</b></div></div>
 <div class="acts"><a class="btn acc" href="${url(c.link)}" target="_blank" rel="noopener">Ver edital e fazer inscrição</a><button class="btn" data-seg="${esc(c.id)}">${seg?'Seguindo · alertas ativos':'Seguir e receber alertas'}</button></div>
 <small>Abre a página do concurso no PCI Concursos, que traz os links para o edital completo e para a inscrição no site da banca.</small>
 <div><h3>Cargos</h3><div class="pills">${c.cg.length?c.cg.map(x=>`<span>${esc(x)}</span>`).join(''):'<span>Vários cargos: a lista completa está no edital</span>'}</div>
-<p style="margin:12px 0 0"><b>Escolaridade:</b> ${esc(c.niveis.join(', ')||'ver edital')}</p></div>
+<p style="margin:12px 0 0"><b>Áreas:</b> ${esc(c.areas.join(', '))}</p><p style="margin:6px 0 0"><b>Vínculo:</b> ${esc(c.vinculo)}</p><p style="margin:6px 0 0"><b>Escolaridade:</b> ${esc(c.niveis.join(', ')||'ver edital')}</p></div>
 <div><h3>Se encaixa no que você procura?</h3><ul class="ad" style="margin-top:12px">${ad.map(([y,t])=>`<li class="${y?'y':'no'}">${y?ICK:IX}${esc(t)}</li>`).join('')}</ul></div>
 <div><h3>O que costuma cair</h3><small>Disciplinas mais comuns em concursos de ${esc(c.area.toLowerCase())}. Confira o conteúdo programático no edital.</small><div class="hb" style="margin-top:12px">${c.disc.map(([n,q],i)=>`<span>${n}</span><span class="bar"><em style="width:${q/c.disc[0][1]*100}%;background:${COL[i%8]}"></em></span><b>${q}</b>`).join('')}</div></div>
 <div class="box f"><h3>Pronto para começar?</h3><p style="margin:6px 0 14px">Monte um plano semanal para este concurso e treine questões das disciplinas que mais caem.</p><div class="acts"><button class="btn pri" data-plan="${esc(c.id)}">Criar plano de estudo</button><button class="btn" data-goq="${esc(c.id)}">Treinar questões</button></div></div>
-<small>Esfera, área e disciplinas foram classificadas automaticamente pelo robô a partir do nome do órgão e dos cargos.</small>
+<small>Esfera, áreas, vínculo e disciplinas foram classificados automaticamente pelo robô a partir do nome do órgão e dos cargos.</small>
 </div>`}
 function openDet(id){if(!byId(id))return;S.det=id;rDet();$('#dr').hidden=false;$('#pane').scrollTop=0;$('#pane .x').focus();save()}
 function closeDet(){S.det=null;$('#dr').hidden=true;save()}
@@ -403,7 +489,7 @@ function rPlano(){const c=foco(),st=stats();const pv=S.prova[c.id];
 <label for="ph">Horas por semana <input type="range" id="ph" min="5" max="40" step="1" value="${S.h}"><b id="phv">${S.h} h</b></label>
 <div class="chips" role="group" aria-label="Dias de estudo">${dn.map((d,i)=>`<button data-dia="${i}" class="${S.dias[i]?'on':''}" aria-pressed="${!!S.dias[i]}">${d}</button>`).join('')}</div></div>
 <div class="ph2" style="margin-top:18px">${ph.map(([t,f,col])=>`<span style="flex:${f};background:${col}">${t} · ${Math.max(1,Math.round(wk*f))} sem</span>`).join('')}</div>
-<small>Você está na semana 1. As fases avançam conforme a data da prova se aproxima.</small></div>
+<small>Você está na semana 1. As fases avançam conforme a data da prova se aproxima. O treino do dia fica na aba Meu estudo.</small></div>
 <div class="two"><div class="box"><div class="vh" style="margin-bottom:12px"><h2>Esta semana</h2><small>${fe} de ${tot} sessões feitas · toque para marcar</small></div>
 ${act.length?`<div class="week">${dn.map((d,i)=>`<div><h4 class="${S.dias[i]?'':'off'}">${d}</h4>${grid[i].map((di,j)=>{const k=`${c.id}:${i}:${j}`;const ok=S.done.includes(k);return `<button class="blk${ok?' ok':''}" style="background:${ds[di].col}" data-blk="${esc(k)}" aria-pressed="${ok}">${ds[di].n}<br><small style="color:#fff;opacity:.85">1 h</small></button>`}).join('')}</div>`).join('')}</div>`:'<div class="empty">Escolha pelo menos um dia de estudo.</div>'}</div>
 <div class="box"><h2>Como as horas foram divididas</h2><p style="margin:6px 0 16px;color:var(--mu)">Peso da disciplina vezes a sua dificuldade: quanto mais ela cai e menor o seu acerto, mais horas.</p>
@@ -411,53 +497,9 @@ ${act.length?`<div class="week">${dn.map((d,i)=>`<div><h4 class="${S.dias[i]?'':
 <p style="margin:18px 0 0">Prioridade da semana: <b style="color:var(--ac)">${pr.n}</b>.</p>
 <button class="btn pri" data-goq="${esc(c.id)}" style="margin-top:14px">Treinar questões deste concurso</button></div></div>`}
 
-/* ---------- Questões ---------- */
-function pool(){const c=foco();let p=Q.filter(q=>c.disc.some(d=>d[0]===q.disc));if(!p.length)p=Q;if(S.qd&&p.some(q=>q.disc===S.qd))p=p.filter(q=>q.disc===S.qd);return p}
-function rQ(){const c=foco(),p=pool(),q=p[S.qi%p.length],L='ABCDE';
- const discs=[...new Set(Q.filter(x=>c.disc.some(d=>d[0]===x.disc)).map(x=>x.disc))];
- const a=S.ans&&S.ans.id===q.id?S.ans:null;
- const hoje=S.hist.filter(h=>new Date(h.t).toDateString()===new Date().toDateString());
- const hOk=hoje.filter(h=>h.ok).length;
- $('#quest').innerHTML=`<div class="vh"><div><h1>Questões</h1><p>Questões das disciplinas que mais caem no seu concurso foco, com o tutor explicando cada resposta.</p></div>${alvoSel('alvoQ')}</div>
-<div class="two"><div class="stack-gap">
-<div class="ctl"><select id="qd" aria-label="Disciplina"><option value="">Todas as disciplinas</option>${discs.map(d=>`<option${S.qd===d?' selected':''}>${d}</option>`).join('')}</select><small>Questão ${S.qi%p.length+1} de ${p.length}</small></div>
-<div class="qc"><div class="qh"><b>${q.disc}</b><span>${q.ops===CE?'Certo ou errado':'Múltipla escolha'}</span><small>Questão de exemplo, ${q.est}</small></div>
-<div class="qb"><p class="en">${q.en}</p>
-${q.ops.map((o,i)=>{const cl=a?(i===q.ok?' right':i===a.pick?' wrong':''):'';return `<button class="op${cl}" data-ans="${i}"${a?' disabled':''}><i>${q.ops===CE?o[0]:L[i]}</i><span>${o}</span></button>`}).join('')}
-${a?`<div class="row" style="justify-content:space-between;margin-top:6px"><span class="res ${a.pick===q.ok?'ok':'no'}">${a.pick===q.ok?'Você acertou':'Resposta: '+(q.ops===CE?q.ops[q.ok]:L[q.ok])}</span><button class="btn pri" data-next>Próxima questão</button></div>
-<div class="tutor"><b class="t"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.5 5.5L20 11l-5.5 2.5L12 19l-2.5-5.5L4 11l5.5-2.5z"/></svg>Tutor AprovaMe</b><p>${q.exp}</p></div>`:`<button class="btn" data-next style="align-self:flex-start">Pular</button>`}
-</div></div></div>
-<div class="stack-gap"><div class="box f"><h3>Hoje</h3><div class="big" style="grid-template-columns:repeat(2,minmax(0,1fr));margin-top:12px"><div><small>Respondidas</small><b>${hoje.length}</b></div><div><small>Acertos</small><b>${hoje.length?Math.round(hOk/hoje.length*100)+'%':'–'}</b></div></div>
-<p style="margin:14px 0 0">Prontidão para ${esc(c.org)}: <b style="color:var(--ac)">${ready(c)}</b> de 100</p><a class="btn" href="#desempenho" style="margin-top:12px">Ver desempenho completo</a></div>
-<div class="box"><h3>Banco de questões</h3><p style="margin:8px 0 0;color:var(--mu);font-size:15px">Por enquanto são questões de exemplo. O próximo robô vai reunir provas e gabaritos que as bancas e o INEP publicam, separados por disciplina e cargo.</p></div></div></div>`}
-
-/* ---------- Desempenho ---------- */
-function rDes(){const c=foco(),st=stats(),s=ready(c),v=verd(s,c);
- const ang=x=>Math.PI*(1-x/100),pt=(x,r)=>[100+r*Math.cos(ang(x)),100-r*Math.sin(ang(x))];
- const [cx1,cy1]=pt(c.corte,70),[cx2,cy2]=pt(c.corte,100);
- const rows=c.disc.map(([n,q],i)=>{const x=st[n];return{n,q,acc:x&&x.n?x.ok/x.n:null,cnt:x?x.n:0}});
- const gap=r=>r.q*(1-(r.acc??0));const rec=rows.slice().sort((a,b)=>gap(b)-gap(a));
- const rk=[...RK,['Você',s]].sort((a,b)=>b[1]-a[1]);
- const top=Math.max(1,Math.round(100*(1-s/100)**1.4));
- $('#desemp').innerHTML=`<div class="vh"><div><h1>${v==='Preparado'?'Você está preparado':v==='Na nota de corte'?'Você está na nota de corte':`Faltam ${Math.max(0,c.corte-s)} pontos para a nota de corte`}</h1><p>${esc(c.org)} · nota de corte de referência ${c.corte}</p></div>${alvoSel('alvoD')}</div>
-<div class="two"><div class="box"><div class="gauge"><svg viewBox="0 0 200 118" role="img" aria-label="Prontidão ${s} de 100">
-<path d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="var(--p)" stroke-width="18" stroke-linecap="round" pathLength="100"/>
-<path d="M15 100 A85 85 0 0 1 185 100" fill="none" stroke="var(--co)" stroke-width="18" stroke-linecap="round" pathLength="100" stroke-dasharray="${s} 100"/>
-<line x1="${cx1}" y1="${cy1}" x2="${cx2}" y2="${cy2}" stroke="var(--ac)" stroke-width="3"/>
-<text x="100" y="88" text-anchor="middle" font-size="40" font-weight="800" fill="var(--ink)">${s}</text>
-<text x="100" y="110" text-anchor="middle" font-size="11" fill="var(--mu)">índice de prontidão</text></svg>
-<div class="verd" style="color:${s>=c.corte?'var(--ok)':'var(--ac)'}">${v}</div><small>Linha laranja: nota de corte de referência (${c.corte})</small></div>
-<h3 style="margin:24px 0 12px">Acerto por disciplina</h3>
-<div class="hb">${rows.map(r=>`<span>${r.n}<br><small>peso ${r.q} · ${r.cnt} respondidas</small></span><span class="bar"><em style="width:${(r.acc??0)*100}%;background:${r.acc==null?'var(--ln)':r.acc>=.7?'var(--ok)':r.acc>=.5?'var(--co)':'var(--ac)'}"></em></span><b>${r.acc==null?'–':Math.round(r.acc*100)+'%'}</b>`).join('')}</div></div>
-<div class="stack-gap"><div class="box f"><h3>Ranking</h3><p style="margin:6px 0 12px;color:var(--mu);font-size:15px">Você estaria entre os <b style="color:var(--ac)">${top}%</b> melhores estudantes deste concurso.</p>
-<ol class="rk">${rk.map((r,i)=>`<li class="${r[0]==='Você'?'me':''}"><span>${i+1}º</span><span>${r[0]}</span><b>${r[1]}</b></li>`).join('')}</ol></div>
-<div class="box"><h3>O que fazer agora</h3><ul class="ad" style="margin-top:12px">${rec.slice(0,3).map(r=>`<li class="y">${ICK}<span>${r.acc==null?`Comece <b>${r.n}</b>: peso ${r.q} e nenhuma questão respondida`:`Reforce <b>${r.n}</b>: ${Math.round(r.acc*100)}% de acerto, peso ${r.q}`}</span></li>`).join('')}</ul>
-<div class="acts" style="margin-top:16px"><button class="btn pri" data-goq="${esc(c.id)}">Treinar agora</button><a class="btn" href="#plano">Ajustar plano</a></div></div>
-<small>Ranking, histórico inicial e nota de corte ainda são exemplos. As respostas que você dá aqui entram no cálculo.</small></div></div>`}
-
 /* ---------- Alertas ---------- */
 function rAl(){const vis=alerts(),p=S.perfil;
- const ALL=[...new Set(C.map(c=>c.area))].sort();
+ const ALL=[...new Set(C.flatMap(c=>c.areas))].sort();
  const UFS=['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'];
  const lbl=k=>PREF.find(x=>x[0]===k)[1];
  const item=a=>{const c=a.c&&byId(a.c);const ic=c?`<span class="mono" style="background:${c.cor}">${esc(c.sigla)}</span>`:'<span class="mono" style="background:#24305e">DO</span>';
@@ -466,18 +508,20 @@ function rAl(){const vis=alerts(),p=S.perfil;
   return a.pdf?`<a class="${cl}" href="${url(a.pdf)}" target="_blank" rel="noopener" data-alk="${esc(a.id)}">${body}</a>`:`<button class="${cl}" data-al="${esc(a.id)}" data-c="${esc(a.c)}">${body}</button>`};
  $('#alert').innerHTML=`<div class="vh"><div><h1>Alertas</h1><p>Prazos terminando, vagas para professor e tutor e editais de abertura publicados nos diários oficiais municipais.</p></div><button class="btn" data-readall>Marcar tudo como lido</button></div>
 <div class="two"><div class="stack-gap">${vis.length?vis.map(item).join(''):'<div class="empty">Nenhum alerta com as preferências atuais.</div>'}
-${S.pref.tutor&&!C.some(c=>c.tipo==='tutor')?'<small>Nenhuma vaga de tutor apareceu nas fontes desta busca. O robô volta a procurar a cada execução.</small>':''}</div>
+${S.pref.tutor&&!C.some(c=>c.tutor)?'<small>Nenhuma vaga de tutor apareceu nas fontes desta busca. O robô volta a procurar a cada execução.</small>':''}</div>
 <div class="stack-gap"><div class="box f"><h3>Me avise sobre</h3><div style="display:grid;margin-top:8px">${PREF.map(([k,t])=>`<label class="sw"><input type="checkbox" data-pref="${k}" id="pref-${k}"${S.pref[k]?' checked':''}>${t}</label>`).join('')}</div><small>No app, os alertas chegam por notificação no celular e por e-mail.</small></div>
 <div class="box"><h3>Seu perfil</h3><div class="ctl" style="margin-top:12px"><label>Escolaridade <select id="pesc">${['Fundamental','Médio','Superior'].map(x=>`<option${p.esc===x?' selected':''}>${x}</option>`).join('')}</select></label><label>Estado <select id="puf">${UFS.map(u=>`<option${u===p.uf?' selected':''}>${u}</option>`).join('')}</select></label></div>
-<p style="margin:14px 0 8px;font-weight:600">Áreas de interesse</p><div class="chips">${ALL.map(a=>`<button data-area="${esc(a)}" class="${p.areas.includes(a)?'on':''}" aria-pressed="${p.areas.includes(a)}">${esc(a)}</button>`).join('')}</div></div></div></div>
+<p style="margin:14px 0 8px;font-weight:600">Áreas de interesse <small>(sem nenhuma marcada, vale para todas)</small></p><div class="chips">${ALL.map(a=>`<button data-area="${esc(a)}" class="${p.areas.includes(a)?'on':''}" aria-pressed="${p.areas.includes(a)}">${esc(a)}</button>`).join('')}</div></div></div></div>
 <div class="box" style="margin-top:22px"><h2>Fontes desta busca</h2><p style="margin:6px 0 14px;color:var(--mu)">Todas gratuitas. O robô roda com <code>node robo/buscar.mjs</code> e grava o resultado que este app lê.</p>
 <ul class="src">${(META.fontes||[]).map(f=>`<li><b><a href="${url(f.url)}" target="_blank" rel="noopener">${esc(f.nome)}</a></b>${f.ok?`<span class="okk">${nf(f.itens)} itens lidos</span>`:`<span class="err">Falhou: ${esc(f.erro)}</span>`}</li>`).join('')}
 <li><b><a href="https://inlabs.in.gov.br" target="_blank" rel="noopener">Diário Oficial da União (INLABS)</a></b>Próximo passo: acesso oficial e gratuito com cadastro</li></ul></div>`}
 
 /* ---------- Navegação ---------- */
-const V=['concursos','plano','questoes','desempenho','alertas'];
-const R={concursos:rConc,plano:rPlano,questoes:rQ,desempenho:rDes,alertas:rAl};
-const cur=()=>{const v=location.hash.slice(1);return V.includes(v)?v:'concursos'};
+const V=['concursos','estudo','plano','alertas'];
+const ctx=()=>({S:()=>S,save,foco,esc,norm,fdate,nf,COL,ICK,IX,Q,stats,ready,alvoSel,rerender:()=>{if(ok&&cur()==='estudo'){R.estudo();meta()}}});
+const rEstudo=()=>{if(window.Estudo)Estudo.render(ctx());else $('#estudo').innerHTML='<div class="empty">Não foi possível carregar o módulo de estudo (estudo.js).</div>'};
+const R={concursos:rConc,estudo:rEstudo,plano:rPlano,alertas:rAl};
+const cur=()=>{let v=location.hash.slice(1);if(v==='questoes'||v==='desempenho')v='estudo';return V.includes(v)?v:'concursos'};
 let ok=false;
 function render(){if(!ok)return;R[cur()]();meta();if(S.det)rDet()}
 function route(){const v=cur();document.querySelectorAll('.view').forEach(e=>e.hidden=e.id!=='v-'+v);document.querySelectorAll('.side a').forEach(a=>a.classList.toggle('on',a.getAttribute('href')==='#'+v));if(ok){R[v]();meta()}scrollTo(0,0)}
@@ -487,46 +531,48 @@ const follow=id=>{if(!S.seg.includes(id))S.seg.push(id)};
 
 document.addEventListener('click',e=>{if(!ok)return;
  if(e.target.id==='dr'){closeDet();return}
- const t=e.target.closest('[data-id],[data-pz],[data-close],[data-plan],[data-goq],[data-seg],[data-dia],[data-blk],[data-ans],[data-next],[data-area],[data-al],[data-alk],[data-readall],[data-more]');
+ const ea=e.target.closest('[data-e]');if(ea&&window.Estudo){Estudo.acao(ea.dataset.e,ea.dataset.v||'',ctx());return}
+ const t=e.target.closest('[data-id],[data-esf],[data-sug],[data-ar],[data-close],[data-plan],[data-goq],[data-seg],[data-dia],[data-blk],[data-area],[data-al],[data-alk],[data-readall],[data-more]');
  if(!t)return;const d=t.dataset;
  if(d.id)openDet(d.id);
- else if(d.pz)set(()=>{S.f.pz=d.pz;S.lim=48});
+ else if('esf' in d){set(()=>{S.f.esf=S.f.esf===d.esf&&d.esf?'':d.esf;S.lim=48});$('#filt').scrollIntoView({block:'start'})}
+ else if(d.sug)set(()=>{S.f.q=norm(S.f.q.trim())===norm(d.sug)?'':d.sug;S.lim=48});
+ else if(d.ar)set(()=>{S.f.area=S.f.area===d.ar?'':d.ar;S.lim=48});
  else if('close' in d)closeDet();
  else if(d.plan){S.alvo=d.plan;follow(d.plan);save();go('plano')}
- else if(d.goq){S.alvo=d.goq;follow(d.goq);S.qd='';S.qi=0;S.ans=null;save();go('questoes')}
+ else if(d.goq){S.alvo=d.goq;follow(d.goq);S.est={...(S.est||{}),aba:'treino',disc:'',modo:'treino',q:null,resp:null};save();go('estudo')}
  else if(d.seg)set(()=>{const i=S.seg.indexOf(d.seg);i<0?S.seg.push(d.seg):S.seg.splice(i,1)});
  else if(d.dia)set(()=>S.dias[+d.dia]=S.dias[+d.dia]?0:1);
  else if(d.blk)set(()=>{const i=S.done.indexOf(d.blk);i<0?S.done.push(d.blk):S.done.splice(i,1)});
- else if(d.ans){const p=pool(),q=p[S.qi%p.length],pk=+d.ans;set(()=>{S.ans={id:q.id,pick:pk};S.hist.push({id:q.id,disc:q.disc,ok:pk===q.ok,t:Date.now()})})}
- else if('next' in d)set(()=>{S.qi++;S.ans=null});
  else if(d.area)set(()=>{const a=S.perfil.areas,i=a.indexOf(d.area);i<0?a.push(d.area):a.splice(i,1)});
  else if(d.al){if(!S.lidos.includes(d.al))S.lidos.push(d.al);render();openDet(d.c)}
  else if(d.alk){if(!S.lidos.includes(d.alk))S.lidos.push(d.alk);setTimeout(()=>{render();save()},0)}
  else if('readall' in d)set(()=>{S.lidos=[...new Set([...S.lidos,...alerts().map(a=>a.id)])]});
  else if('more' in d){S.lim+=48;rList();save()}
 });
-document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!$('#dr').hidden)closeDet();if(e.key==='Enter'&&e.target.matches('.card'))openDet(e.target.dataset.id)});
+document.addEventListener('keydown',e=>{if(ok&&window.Estudo&&Estudo.evento(e,ctx()))return;if(e.key==='Escape'&&!$('#dr').hidden)closeDet();if(e.key==='Enter'&&e.target.matches('.card'))openDet(e.target.dataset.id)});
 document.addEventListener('input',e=>{const t=e.target;if(!ok)return;
- if(t.id==='fq'){S.f.q=t.value;S.lim=48;rList();save()}
+ if(t.id==='fq'){S.f.q=t.value;S.lim=48;rList();$('#sug').querySelectorAll('button').forEach(b=>b.classList.toggle('on',norm(b.dataset.sug)===norm(t.value.trim())));save()}
  else if(t.id==='ph'){S.h=+t.value;$('#phv').textContent=S.h+' h'}});
-document.addEventListener('change',e=>{const t=e.target,m={fuf:'uf',fesf:'esf',farea:'area',fniv:'niv',ford:'ord'};if(!ok)return;
+document.addEventListener('change',e=>{if(ok&&window.Estudo&&Estudo.evento(e,ctx()))return;const t=e.target,m={fuf:'uf',fesf:'esf',farea:'area',fvin:'vin',fniv:'niv',fsal:'sal',fpz:'pz',ford:'ord'};if(!ok)return;
  if(m[t.id])set(()=>{S.f[m[t.id]]=t.value;S.lim=48});
- else if(t.id==='fprof')set(()=>{S.f.prof=t.checked;S.lim=48});
- else if(t.classList.contains('alvo'))set(()=>{S.alvo=t.value;S.qi=0;S.qd='';S.ans=null});
+ else if(t.classList.contains('alvo'))set(()=>{S.alvo=t.value;if(S.est){S.est.q=null;S.est.disc=''}});
  else if(t.id==='ph')set(()=>S.h=+t.value);
  else if(t.id==='pdate')set(()=>{const c=foco();if(t.value)S.prova[c.id]=t.value;else delete S.prova[c.id]});
- else if(t.id==='qd')set(()=>{S.qd=t.value;S.qi=0;S.ans=null});
  else if(t.id==='pesc')set(()=>S.perfil.esc=t.value);
  else if(t.id==='puf')set(()=>S.perfil.uf=t.value);
  else if(t.dataset.pref)set(()=>S.pref[t.dataset.pref]=t.checked)});
-addEventListener("hashchange",route);
+addEventListener('hashchange',route);
+$('#fgo').addEventListener('click',()=>{if(ok){S.lim=48;render();$('#res').scrollIntoView({block:'start'})}});
+$('#fq').addEventListener('keydown',e=>{if(e.key==='Enter'&&ok){S.lim=48;render();$('#res').scrollIntoView({block:'start'})}});
+$('#fclr').addEventListener('click',()=>{if(ok)set(()=>{S.f={...DEF.f,ord:S.f.ord};S.lim=48})});
 
 async function load(){const r=await fetch('dados/concursos.json',{cache:'no-cache'});if(!r.ok)throw new Error('HTTP '+r.status);
  if(!r.body)return r.json();const rd=r.body.getReader(),parts=[];let n=0;
  for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);n+=value.length;$('#cnt').textContent=`Carregando concursos… ${nf(Math.round(n/1024))} KB recebidos`}
  return JSON.parse(await new Blob(parts).text())}
 
-function start(data){let ls={};try{ls=JSON.parse(localStorage.getItem('aprovame-v1')||'{}')}catch(e){}
+function start(data){let ls={};try{ls=JSON.parse(localStorage.getItem('aprovame-v2')||'null');if(!ls){ls=JSON.parse(localStorage.getItem('aprovame-v1')||'{}');delete ls.f;ls.perfil&&(ls.perfil.areas=[])}}catch(e){ls={}}
  const src=data&&data.f?data:ls;S=structuredClone(DEF);for(const k in src)if(k in DEF)S[k]=src[k];
  S.f={...DEF.f,...S.f};S.pref={...DEF.pref,...S.pref};S.perfil={...DEF.perfil,...S.perfil};
  if(!S.perfil.esc||!(S.perfil.esc in NIV))S.perfil.esc='Superior';
@@ -534,9 +580,9 @@ function start(data){let ls={};try{ls=JSON.parse(localStorage.getItem('aprovame-
  route();
  load().then(j=>{
   META=j;DOM=j.diarios||[];C=j.concursos.map(conv).filter(c=>c.dias>=0);
-  for(const c of C){c._q=norm([c.org,c.titulo,c.cargos,c.uf,c.area,c.esfera].join(' '));IDX[c.id]=c}
+  for(const c of C){c._q=norm([c.org,c.titulo,c.cargos,c.resumo||'',c.uf,c.areas.join(' '),c.esfera,ESF[c.esfera],c.vinculo].join(' '));IDX[c.id]=c}
   S.seg=S.seg.filter(id=>IDX[id]);
-  if(!byId(S.alvo)){const best=C.slice().sort((a,b)=>match(b)-match(a)||(b.salario||0)-(a.salario||0))[0];S.alvo=best.id}
+  if(!byId(S.alvo)){const fed=C.filter(c=>c.esfera==='Federal'&&c.vinculo==='Efetivo'&&c.dias>=3);const best=(fed.length?fed:C).slice().sort((a,b)=>(b.salario||0)-(a.salario||0))[0];S.alvo=best.id}
   follow(S.alvo);
   $('#foot').textContent=`${nf(C.length)} concursos abertos, coletados pelo robô em fontes públicas e gratuitas.`;
   ok=true;route();if(S.det&&byId(S.det)){rDet();$('#dr').hidden=false}else S.det=null;save();

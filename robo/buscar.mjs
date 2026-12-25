@@ -4,6 +4,8 @@
 // Fontes:
 //   1. PCI Concursos (lista pública de concursos e de vagas para professor;
 //      o robots.txt do site permite estas páginas).
+//      Para cada concurso novo, o robô abre a página dele uma vez e lê a lista
+//      completa de cargos e um resumo do edital (guardados em dados/detalhes.json).
 //   2. Querido Diário (API aberta da Open Knowledge Brasil com os diários
 //      oficiais municipais): editais de abertura publicados nos últimos dias.
 //
@@ -16,6 +18,9 @@ import { fileURLToPath } from 'node:url';
 const RAIZ = join(dirname(fileURLToPath(import.meta.url)), '..');
 const SAIDA = join(RAIZ, 'dados', 'concursos.json');
 const VISTOS = join(RAIZ, 'dados', 'vistos.json');
+const DETALHES = join(RAIZ, 'dados', 'detalhes.json');
+const MAX_DETALHES = +process.env.MAX_DETALHES || 400;   // páginas novas lidas por execução
+const PAUSA_DETALHE = 600;                                // ms entre páginas, para não sobrecarregar o site
 const UA = 'Mozilla/5.0 (compatible; AprovaMeBot/0.1; robo de estudo sem fins comerciais)';
 const DIAS_DIARIOS = 7;
 
@@ -46,30 +51,41 @@ const sem = s => s.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase(
 const UFS = ['AC','AL','AM','AP','BA','CE','DF','ES','GO','MA','MG','MS','MT','PA','PB','PE','PI','PR','RJ','RN','RO','RR','RS','SC','SE','SP','TO'];
 
 // ---------- Classificação por palavras-chave ----------
+// Um concurso pode ter várias áreas (ex.: prefeitura com vagas de saúde, TI e professor).
+// A ordem importa só para escolher a área principal: as mais específicas vêm primeiro.
 const AREAS = [
-  ['Educação', /professor|docente|pedagog|educa[cç]|ensino|tutor|monitor escolar|magist|instituto federal|universidade|\bif[a-z]{1,4}\b|escola/],
-  ['Saúde', /medic|enferm|saude|hospital|odont|farmac|fisioter|nutric|psicolog|agente comunitario|sus\b|ebserh|biomed|radiolog|fonoaud|veterin/],
-  ['Segurança pública', /policia|guarda|bombeiro|militar|marinha|exercito|aeronautica|penal|penitenci|soldado|oficia(l|is) tempor|distrito naval|delegado|agente de transito/],
-  ['Tribunais e jurídico', /tribunal|\btr[tfe]\b|\btj[a-z]{0,2}\b|ministerio publico|\bmp[a-z]{0,2}\b|defensoria|procurad|juridic|advoga|cartorio|oficial de justica/],
-  ['Fiscal e controle', /receita|fiscal|auditor|tribut|fazenda|controlador|controle externo|tribunal de contas|\btc[a-z]{0,2}\b|contador|contab/],
-  ['Bancária', /\bbanco\b|caixa economica|banrisul|bndes|banestes|\bbrb\b/],
-  ['Tecnologia', /tecnologia da informa|informatica|\bti\b|desenvolvedor|analista de sistemas|programador|suporte tecnico|dados/],
-  ['Engenharia', /engenh|arquitet|agronom|geolog/],
+  ['Tecnologia', /tecnologia da informa|informatica|\bti\b|desenvolvedor|analista de sistemas|sistemas de informa|programador|suporte tecnico|ciencia de dados|banco de dados|redes de computadores|infraestrutura de ti|seguranca da informa|tecnico em informatica/],
+  ['Saúde', /medic|enferm|saude|hospital|odont|farmac|fisioter|nutric|psicolog|agente comunitario|\bsus\b|ebserh|biomed|radiolog|fonoaud|veterin|socorr|samu|terapeuta/],
+  ['Segurança pública', /policia|guarda (civil|municipal)|bombeiro|militar|marinha|exercito|aeronautica|penal|penitenci|soldado|oficia(l|is) tempor|distrito naval|delegado|agente de transito|vigia|vigilante/],
+  ['Tribunais e jurídico', /tribunal(?! de contas)|\btr[tfe]\b|\btj[a-z]{0,2}\b|ministerio publico|\bmp[a-z]{0,2}\b|defensoria|procurad|juridic|advoga|cartorio|oficial de justica|direito/],
+  ['Fiscal e controle', /receita|fiscal|auditor|tribut|fazenda|controlador|controle (externo|interno)|tribunal de contas|\btc[a-z]{0,2}\b|contador|contab|economista/],
+  ['Bancária', /\bbanco\b|caixa economica|banrisul|bndes|banestes|\bbrb\b|bancari/],
+  ['Engenharia e arquitetura', /engenh|arquitet|agronom|geolog|topograf|agrimens/],
+  ['Educação', /professor|docente|pedagog|educa[cç]|ensino|tutor|monitor (escolar|de creche)|magist|instituto federal|universidade|\bif[a-z]{1,4}\b|escola|creche|interprete de libras/],
+  ['Assistência social', /assistente social|assistencia social|\bcras\b|\bcreas\b|cuidador|educador social|conselho tutelar|conselheiro tutelar/],
+  ['Administrativa', /administra|assistente|auxiliar|agente|escriturari|secretari|recepcion|almoxarif|oficial|analista|tecnico/],
+  ['Serviços e operacional', /motorista|operador|gari|servente|zelador|merendeir|cozinheir|pedreiro|eletricista|mecanico|jardineiro|limpeza|coveiro|braçal|bracal|encanador|pintor|carpinteiro/],
 ];
-const area = s => (AREAS.find(([, re]) => re.test(s)) || ['Administrativa'])[0];
+const areas = s => { const r = AREAS.filter(([, re]) => re.test(s)).map(([n]) => n); return r.length ? r : ['Diversas áreas']; };
 
-const FED = /federal|\bif[a-z]{1,4}\b|universidade federal|uf[a-z]{1,4}\b|marinha|exercito|aeronautica|distrito naval|comando|inss|ibge|ebserh|receita federal|ministerio(?! publico do estado)|agencia nacional|\bana\b|anatel|aneel|anvisa|\btr[tf]\b|tribunal regional|tribunal superior|banco do brasil|caixa economica|petrobras|correios|embrapa|fiocruz|capes|cnpq|agsus|conselho (federal|regional)|\bcr[a-z]{1,4}\b|core?n|crea|crm\b|oab/;
-const MUN = /prefeitura|municipio|municipal|camara (municipal|de vereadores)|\bsaae\b|\bsamae\b|consorcio|autarquia municipal|fundacao municipal|instituto de previdencia/;
+const FED = /federal|\bif[a-z]{1,4}\b|universidade federal|\buf[a-z]{1,4}\b|marinha|exercito|aeronautica|distrito naval|comando|\binss\b|\bibge\b|ebserh|receita federal|ministerio(?! publico (do|de) estado)|agencia nacional|\bana\b|anatel|aneel|anvisa|\btr[tf]\b|tribunal regional|tribunal superior|banco do brasil|caixa economica|petrobras|correios|embrapa|fiocruz|capes|cnpq|agsus|conselho (federal|regional)|\bcr[a-z]{1,4}\b|\bcoren\b|\bcrea\b|\bcrm\b|\boab\b|hospital universitario/;
+const MUN = /prefeitura|municipio|municipal|camara (municipal|de vereadores|de )|\bsaae\b|\bsamae\b|\bdae\b|consorcio|autarquia municipal|fundacao municipal|instituto de previdencia|servico autonomo/;
+const EST = /estado|estadual|governo d[eo]|secretaria de estado|assembleia legislativa|tribunal de justica|policia (militar|civil|penal)|corpo de bombeiros|detran|defensoria publica|ministerio publico|universidade estadual|\buerj\b|\bunesp\b|\bunicamp\b|\busp\b/;
 function esfera(org, uf) {
-  const s = sem(org);
-  if (FED.test(s)) return 'Federal';
+  const s = sem(org).replace(/distrito federal/g, 'df');
+  if (/\bdf\b/.test(s) && !/universidade federal|tribunal regional|\btr[tf]\b/.test(s)) return 'Estadual';
   if (MUN.test(s)) return 'Municipal';
+  if (FED.test(s)) return 'Federal';
+  if (EST.test(s)) return 'Estadual';
   return uf === 'Nacional' ? 'Federal' : 'Estadual';
 }
-function tipo(s) {
-  if (/tutor/.test(s)) return 'tutor';
-  if (/professor|docente|magist/.test(s)) return 'professor';
-  return 'concurso';
+// Efetivo (concurso público), temporário/substituto (processo seletivo) ou estágio
+function vinculo(titulo, cargos) {
+  const s = sem(`${titulo} ${cargos}`);
+  if (/estagi/.test(s) && !/concurso/.test(s)) return 'Estágio';
+  if (/substitut|temporari|processo seletivo|selecao|seletivo|contrata|chamamento|credenciamento|cadastro reserva para contrat/.test(s)) return 'Temporário ou substituto';
+  if (/concurso/.test(s)) return 'Efetivo';
+  return 'Temporário ou substituto';
 }
 
 // ---------- 1. PCI Concursos ----------
@@ -115,11 +131,24 @@ function lerPCI(html, origem) {
       inscricaoAte: ate,
       prorrogado: /prorrog/i.test(ceTxt),
       uf: ufReal, regiao: k.regiao.replace(/^REGI[ÃA]O\s+/i, ''),
-      esfera: esfera(org, ufReal), area: area(chave), tipo: tipo(chave),
+      esfera: esfera(org, ufReal), areas: areas(chave), vinculo: vinculo(titulo, cargos),
+      professor: origem === 'professores' || /professor|docente|magist/.test(chave), tutor: /tutor/.test(chave),
       link: a[1], listas: [origem],
     });
   });
   return out;
+}
+
+function lerDetalhe(html) {
+  const i = html.indexOf('itemprop="articleBody"');
+  if (i < 0) return null;
+  const e = html.indexOf('Compartilhe', i);
+  const art = html.slice(i, e > i ? e : i + 40000);
+  const cargos = [...new Set([...art.matchAll(/<li[^>]*>([\s\S]*?)<\/li>/g)].map(m => texto(m[1])).filter(t => t.length > 2 && t.length < 140))].slice(0, 80);
+  const paras = [...art.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map(m => texto(m[1])).filter(t => t.length > 40 && !/material b[aá]sico|podcast|compartilhe/i.test(t));
+  let resumo = paras.slice(0, 2).join(' ');
+  if (resumo.length > 420) resumo = resumo.slice(0, 420).replace(/\s+\S*$/, '') + '…';
+  return { cargos, resumo };
 }
 
 // ---------- 2. Querido Diário ----------
@@ -162,8 +191,8 @@ for (const [lista, url] of [['concursos', 'https://www.pciconcursos.com.br/concu
     const itens = lerPCI(await baixar(url), lista);
     for (const c of itens) {
       const ant = todos.get(c.id);
-      if (ant) { if (!ant.listas.includes(lista)) ant.listas.push(lista); if (lista === 'professores' && ant.tipo === 'concurso') ant.tipo = 'professor'; }
-      else { if (lista === 'professores' && c.tipo === 'concurso') c.tipo = 'professor'; if (lista === 'professores') c.area = 'Educação'; todos.set(c.id, c); }
+      if (ant) { if (!ant.listas.includes(lista)) ant.listas.push(lista); if (lista === 'professores') ant.professor = true; }
+      else todos.set(c.id, c);
     }
     fontes.push({ nome: `PCI Concursos – ${lista}`, url, itens: itens.length, ok: true });
     console.log(`PCI ${lista}: ${itens.length} itens`);
@@ -174,6 +203,33 @@ for (const [lista, url] of [['concursos', 'https://www.pciconcursos.com.br/concu
   await espera(1500);
 }
 
+// Detalhes: primeiro os que só dizem "Vários cargos", depois os demais
+let cache = {};
+try { cache = JSON.parse(await readFile(DETALHES, 'utf8')); } catch {}
+const abertos = [...todos.values()].filter(c => !c.inscricaoAte || c.inscricaoAte >= isoLocal(hoje));
+const faltam = abertos.filter(c => !cache[c.id]).sort((a, b) => (/^v[aá]rios cargos$/i.test(b.cargos) ? 1 : 0) - (/^v[aá]rios cargos$/i.test(a.cargos) ? 1 : 0));
+let lidas = 0, falhas = 0;
+for (const c of faltam.slice(0, MAX_DETALHES)) {
+  try { const d = lerDetalhe(await baixar(c.link, 2)); if (d) { cache[c.id] = d; lidas++; } else falhas++; }
+  catch { falhas++; }
+  if ((lidas + falhas) % 50 === 0) console.log(`  páginas de concursos: ${lidas + falhas} de ${Math.min(faltam.length, MAX_DETALHES)}`);
+  await espera(PAUSA_DETALHE);
+}
+console.log(`Páginas de concursos: ${lidas} lidas agora, ${falhas} falhas, ${Math.max(0, faltam.length - MAX_DETALHES)} ficam para a próxima execução`);
+fontes.push({ nome: 'PCI Concursos – páginas dos concursos', url: 'https://www.pciconcursos.com.br/concursos/', itens: abertos.filter(c => cache[c.id]).length, ok: true });
+for (const c of abertos) {
+  const d = cache[c.id];
+  if (!d) continue;
+  if (d.cargos.length && (/^v[aá]rios cargos$/i.test(c.cargos) || d.cargos.length > c.cargos.split(',').length)) c.cargos = d.cargos.join(', ');
+  c.resumo = d.resumo;
+  const chave = sem(`${c.org} ${c.titulo} ${c.cargos}`);
+  c.areas = areas(chave);
+  c.professor = c.professor || /professor|docente|magist/.test(chave);
+  c.tutor = c.tutor || /tutor/.test(chave);
+}
+// Guarda só o que ainda está aberto, para o arquivo não crescer sem fim
+const cacheNovo = Object.fromEntries(abertos.filter(c => cache[c.id]).map(c => [c.id, cache[c.id]]));
+
 const diarios = await lerQD();
 fontes.push({ nome: 'Querido Diário – diários oficiais municipais', url: 'https://queridodiario.ok.org.br', itens: diarios.length, ok: true });
 
@@ -183,15 +239,20 @@ try { vistos = new Set(JSON.parse(await readFile(VISTOS, 'utf8'))); } catch {}
 const hojeISO = isoLocal(hoje);
 const concursos = [...todos.values()]
   .filter(c => !c.inscricaoAte || c.inscricaoAte >= hojeISO)
-  .map(c => ({ ...c, novo: vistos ? !vistos.has(c.id) : false }))
+  .map(c => {
+    // Quem tem vaga de professor também é Educação, sem perder as outras áreas
+    const ar = c.professor && !c.areas.includes('Educação') ? [...c.areas.filter(a => a !== 'Diversas áreas'), 'Educação'] : c.areas;
+    return { ...c, areas: ar, area: ar[0], novo: vistos ? !vistos.has(c.id) : false };
+  })
   .sort((a, b) => (a.inscricaoAte || '9999').localeCompare(b.inscricaoAte || '9999'));
 
 if (!concursos.length) { console.error('Nenhum concurso lido: arquivo anterior mantido.'); process.exit(1); }
 
 await mkdir(dirname(SAIDA), { recursive: true });
 await writeFile(SAIDA, JSON.stringify({ geradoEm: new Date().toISOString(), primeiraExecucao: !vistos, fontes, concursos, diarios }));
+await writeFile(DETALHES, JSON.stringify(cacheNovo));
 await writeFile(VISTOS, JSON.stringify([...new Set([...(vistos || []), ...concursos.map(c => c.id)])]));
 
-const cont = k => concursos.filter(c => c.tipo === k).length;
-console.log(`\n${concursos.length} concursos com inscrições abertas (${cont('professor')} professor, ${cont('tutor')} tutor), ${concursos.filter(c => c.novo).length} novos desde a última execução, ${diarios.length} diários municipais.`);
+const cont = k => concursos.filter(c => c[k]).length;
+console.log(`\n${concursos.length} concursos com inscrições abertas (${cont('professor')} com vaga de professor, ${cont('tutor')} de tutor), ${concursos.filter(c => c.novo).length} novos desde a última execução, ${diarios.length} diários municipais.`);
 console.log(`Gravado em ${SAIDA}`);

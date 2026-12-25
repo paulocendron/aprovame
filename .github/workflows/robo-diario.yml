@@ -6,7 +6,7 @@ on:
   workflow_dispatch:       # botão "Run workflow" para rodar na hora
   push:
     branches: [main]
-    paths: ['index.html', 'robo/**', '.github/workflows/**']
+    paths: ['index.html', 'estudo.js', 'robo/**', '.github/workflows/**']
 
 permissions:
   contents: write   # gravar os dados novos no repositório
@@ -23,7 +23,7 @@ env:
 jobs:
   buscar-e-publicar:
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    timeout-minutes: 30
     environment:
       name: github-pages
       url: ${{ steps.deploy.outputs.page_url }}
@@ -55,7 +55,7 @@ jobs:
       - name: Montar o site
         run: |
           mkdir -p _site/dados
-          cp index.html _site/
+          cp index.html estudo.js _site/
           cp dados/concursos.json _site/dados/
 
       - uses: actions/configure-pages@v5
