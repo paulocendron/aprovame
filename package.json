@@ -1,0 +1,12 @@
+{
+  "name": "aprovame",
+  "private": true,
+  "type": "module",
+  "description": "App de estudos para concursos e o robô que coleta concursos abertos em fontes públicas e gratuitas.",
+  "scripts": {
+    "buscar": "node robo/buscar.mjs"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}
